@@ -1,0 +1,357 @@
+import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'commision_form_dialog.dart';
+
+class ServiceDetailDialog extends StatefulWidget {
+  final Map<String, dynamic> service;
+
+  const ServiceDetailDialog({super.key, required this.service});
+
+  static Future<void> show(BuildContext context, Map<String, dynamic> service) {
+    final isDesktop = MediaQuery.of(context).size.width >= 900;
+
+    if (isDesktop) {
+      return showDialog(
+        context: context,
+        barrierColor: Colors.black.withValues(alpha: 0.85),
+        builder: (_) => Dialog(
+          backgroundColor: Colors.transparent,
+          insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
+          child: Container(
+            constraints: const BoxConstraints(maxWidth: 1300, maxHeight: 800),
+            child: ServiceDetailDialog(service: service),
+          ),
+        ),
+      );
+    } else {
+      return showModalBottomSheet(
+        context: context,
+        isScrollControlled: true,
+        backgroundColor: Colors.transparent,
+        builder: (_) => DraggableScrollableSheet(
+          initialChildSize: 0.95,
+          minChildSize: 0.5,
+          maxChildSize: 0.95,
+          builder: (_, controller) => Container(
+            decoration: const BoxDecoration(
+              color: Color(0xFF1E2035),
+              borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+            ),
+            child: ServiceDetailDialog(service: service),
+          ),
+        ),
+      );
+    }
+  }
+
+  @override
+  State<ServiceDetailDialog> createState() => _ServiceDetailDialogState();
+}
+
+class _ServiceDetailDialogState extends State<ServiceDetailDialog> {
+  bool _isFavorite = false;
+  final ScrollController _scrollController = ScrollController();
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final isDesktop = MediaQuery.of(context).size.width >= 900;
+    final service = widget.service;
+
+    final title = service['title'] as String? ?? 'Untitled';
+    final artistUsername = service['artistUsername'] as String? ?? 'Unknown';
+    final description = service['description'] as String? ?? 'No description provided.';
+    final categoryName = service['categoryName'] as String? ?? '';
+    final thumbnail = service['thumbnail'] as String?;
+
+    if (isDesktop) {
+      return _buildDesktopLayout(title, artistUsername, description, categoryName, thumbnail);
+    }
+    return _buildMobileLayout(title, artistUsername, description, categoryName, thumbnail);
+  }
+
+  // ─── DESKTOP ────────────────────────────────────────────
+  Widget _buildDesktopLayout(String title, String artist, String desc,
+      String category, String? thumbnail) {
+    return Stack(
+      children: [
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Expanded(
+              flex: 7,
+              child: ClipRRect(
+                borderRadius: const BorderRadius.horizontal(left: Radius.circular(16)),
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    thumbnail != null
+                        ? Image.network(
+                            thumbnail, 
+                            fit: BoxFit.cover,
+                            errorBuilder: (_, e, s) => _imagePlaceholder())
+                        : _imagePlaceholder(),
+                    
+                    Positioned(
+                      left: 16, top: 0, bottom: 0,
+                      child: Center(child: _ArrowBtn(icon: Icons.chevron_left, onTap: () {})),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+
+            Expanded(
+              flex: 4,
+              child: Container(
+                decoration: const BoxDecoration(
+                  color: Color(0xFF1E2035),
+                  borderRadius: BorderRadius.horizontal(right: Radius.circular(16)),
+                ),
+                child: Stack(
+                  children: [
+                    Scrollbar(
+                      controller: _scrollController,
+                      thumbVisibility: true,
+                      thickness: 8,
+                      radius: const Radius.circular(4),
+                      child: SingleChildScrollView(
+                        controller: _scrollController,
+                        padding: const EdgeInsets.fromLTRB(32, 60, 32, 32),
+                        child: _buildInfoContent(title, artist, desc, category),
+                      ),
+                    ),
+                    
+                    Positioned(
+                      top: 16, right: 24,
+                      child: GestureDetector(
+                        onTap: () {},
+                        child: const Icon(Icons.more_horiz, color: Colors.white70, size: 28),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+
+        Positioned(
+          top: 16, left: 16,
+          child: GestureDetector(
+            onTap: () => Navigator.pop(context),
+            child: const Icon(Icons.close, color: Colors.white, size: 32),
+          ),
+        ),
+      ],
+    );
+  }
+
+  // ─── MOBILE ─────────────────────────────────────────────
+  Widget _buildMobileLayout(String title, String artist, String desc,
+      String category, String? thumbnail) {
+    return Column(
+      children: [
+        Center(
+          child: Container(
+            margin: const EdgeInsets.only(top: 10, bottom: 4),
+            width: 36, height: 4,
+            decoration: BoxDecoration(color: Colors.white24, borderRadius: BorderRadius.circular(2)),
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          child: Row(
+            children: [
+              GestureDetector(
+                onTap: () => Navigator.pop(context),
+                child: const Icon(Icons.close, color: Colors.white, size: 24),
+              ),
+              const Spacer(),
+              const Icon(Icons.more_horiz, color: Colors.white54, size: 24),
+            ],
+          ),
+        ),
+        Expanded(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(12),
+                  child: AspectRatio(
+                    aspectRatio: 4 / 3,
+                    child: thumbnail != null
+                        ? Image.network(thumbnail, fit: BoxFit.cover,
+                            errorBuilder: (_, e, s) => _imagePlaceholder())
+                        : _imagePlaceholder(),
+                  ),
+                ),
+                const SizedBox(height: 24),
+                _buildInfoContent(title, artist, desc, category),
+                const SizedBox(height: 40),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  // ─── KONTEN INFO ───
+  Widget _buildInfoContent(String title, String artist, String desc, String category) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            CircleAvatar(
+              radius: 20,
+              backgroundColor: const Color(0xFF33354A),
+              child: Text(artist.isNotEmpty ? artist[0].toUpperCase() : '?',
+                  style: GoogleFonts.poppins(color: Colors.white, fontSize: 16)),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Text(artist, style: GoogleFonts.poppins(color: Colors.white, fontWeight: FontWeight.w600, fontSize: 15)),
+                      const SizedBox(width: 6),
+                      const Icon(Icons.verified, color: Colors.blue, size: 14),
+                      const SizedBox(width: 4),
+                      const Icon(Icons.verified, color: Colors.purple, size: 14),
+                    ],
+                  ),
+                  Text('@$artist', style: GoogleFonts.poppins(color: Colors.white54, fontSize: 13)),
+                ],
+              ),
+            ),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+              decoration: BoxDecoration(
+                color: const Color(0xFF33354A),
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: Text('Follow', style: GoogleFonts.poppins(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w500)),
+            ),
+          ],
+        ),
+        const SizedBox(height: 24),
+        Text(title, style: GoogleFonts.poppins(color: Colors.white, fontSize: 28, fontWeight: FontWeight.w700, height: 1.2)),
+        const SizedBox(height: 16),
+        GestureDetector(
+          onTap: () => setState(() => _isFavorite = !_isFavorite),
+          child: Icon(
+            _isFavorite ? Icons.favorite : Icons.favorite_border,
+            color: _isFavorite ? Colors.redAccent : Colors.white,
+            size: 28,
+          ),
+        ),
+        const SizedBox(height: 24),
+        const Divider(color: Colors.white12, height: 1),
+        const SizedBox(height: 16),
+        
+        // ─── TOMBOL MENUJU FORM PEMESANAN ───
+        GestureDetector(
+          onTap: () {
+            Navigator.pop(context); // Tutup dialog detail
+            // ✅ UBAH NAMA CLASS JADI CommisFormDialog
+            CommissFormDialog.show(context, widget.service);
+          },
+          child: Row(
+            children: [
+              Text('Commission me for something similar ',
+                  style: GoogleFonts.poppins(color: const Color(0xFFB5FF3A), fontSize: 14, fontWeight: FontWeight.w500)),
+              const Icon(Icons.arrow_forward, color: Color(0xFFB5FF3A), size: 16),
+            ],
+          ),
+        ),
+        // ────────────────────────────────────
+
+        const SizedBox(height: 16),
+        const Divider(color: Colors.white12, height: 1),
+        const SizedBox(height: 16),
+        Text(desc, style: GoogleFonts.poppins(color: Colors.white70, fontSize: 14, height: 1.6)),
+        const SizedBox(height: 24),
+        const Divider(color: Colors.white12, height: 1),
+        const SizedBox(height: 16),
+        Wrap(
+          spacing: 10, runSpacing: 10,
+          children: [
+            _Tag(label: 'anthro'),
+            _Tag(label: 'halfbody'),
+            _Tag(label: 'thigh up'),
+            _Tag(label: 'oc'),
+            _Tag(label: 'furry'),
+          ],
+        ),
+        const SizedBox(height: 24),
+        Row(
+          children: [
+            const Icon(Icons.remove_red_eye_outlined, color: Colors.white54, size: 18),
+            const SizedBox(width: 8),
+            Text('23.5K', style: GoogleFonts.poppins(color: Colors.white54, fontSize: 13)),
+            const SizedBox(width: 24),
+            const Icon(Icons.favorite_border, color: Colors.white54, size: 18),
+            const SizedBox(width: 8),
+            Text('106', style: GoogleFonts.poppins(color: Colors.white54, fontSize: 13)),
+          ],
+        ),
+        const SizedBox(height: 20),
+        Text('Published Nov 22, 2026', style: GoogleFonts.poppins(color: Colors.white38, fontSize: 13)),
+      ],
+    );
+  }
+
+  Widget _imagePlaceholder() => Container(
+    color: const Color(0xFF1E2035),
+    child: const Center(child: Icon(Icons.image_outlined, color: Colors.white12, size: 64)),
+  );
+}
+
+class _ArrowBtn extends StatelessWidget {
+  final IconData icon;
+  final VoidCallback onTap;
+  const _ArrowBtn({required this.icon, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        width: 44, height: 44,
+        decoration: BoxDecoration(
+          color: Colors.black.withValues(alpha: 0.4), 
+          shape: BoxShape.circle
+        ),
+        child: Icon(icon, color: Colors.white, size: 28),
+      ),
+    );
+  }
+}
+
+class _Tag extends StatelessWidget {
+  final String label;
+  const _Tag({required this.label});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      decoration: BoxDecoration(
+        color: const Color(0xFF33354A),
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Text(label, style: GoogleFonts.poppins(color: Colors.white70, fontSize: 13)),
+    );
+  }
+}
