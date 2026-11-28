@@ -1,0 +1,89 @@
+
+# =============================================
+# FRONTEND - FLUTTER
+# =============================================
+
+/frontend/.dart_tool/
+/frontend/build/
+/frontend/coverage/
+/frontend/.flutter-plugins
+/frontend/.flutter-plugins-dependencies
+/frontend/android/.gradle/
+/frontend/ios/Flutter/ephemeral/
+/frontend/linux/flutter/ephemeral/
+/frontend/macos/Flutter/ephemeral/
+/frontend/windows/flutter/ephemeral/
+
+
+# =============================================
+# BACKEND - NODE.JS
+# =============================================
+
+/backend/node_modules/
+/backend/dist/
+
+# Environment
+**/.env
+**/.env.*
+!/backend/.env.example
+
+# Backend root files
+!/backend/drizzle.config.ts
+!/backend/package.json
+!/backend/package-lock.json
+!/backend/tsconfig.json
+
+# Backend src
+!/backend/src/
+
+# Ignore src contents by default
+/backend/src/*
+
+# CONFIG
+!/backend/src/config/
+!/backend/src/config/**
+
+# MIDDLEWARE
+!/backend/src/config/middleware/
+!/backend/src/config/middleware/**
+
+# SERVICES
+!/backend/src/services/
+!/backend/src/services/**
+
+# CONTROLLERS
+!/backend/src/controllers/
+!/backend/src/controllers/users/
+!/backend/src/controllers/users/**
+!/backend/src/controllers/services/
+!/backend/src/controllers/services/**
+!/backend/src/controllers/artist/
+!/backend/src/controllers/artist/**
+!/backend/src/controllers/auth/
+!/backend/src/controllers/auth/**
+
+# ROUTES
+!/backend/src/routes/
+!/backend/src/routes/users/
+!/backend/src/routes/users/**
+!/backend/src/routes/artist/
+!/backend/src/routes/artist/**
+
+# VALIDATIONS
+!/backend/src/validations/
+!/backend/src/validations/**
+
+
+# hai
+/frontend/lib/pages/accountPage.dart
+/frontend/lib/pages/cartPage.dart
+/frontend/lib/pages/commisPage.dart
+/frontend/lib/pages/commisArtistPage.dart
+/frontend/lib/pages/commisPage.dart
+/frontend/lib/pages/commisRequestPage.dart
+/frontend/lib/pages/detailPage.dart
+/frontend/lib/pages/editPostPage.dart
+/frontend/lib/pages/notifPage.dart
+/frontend/lib/services/*
+/frontend/lib/utils/*
+/frontend/lib/widgets/*
