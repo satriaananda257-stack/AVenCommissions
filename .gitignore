@@ -75,15 +75,3 @@
 
 
 # hai
-/frontend/lib/pages/accountPage.dart
-/frontend/lib/pages/cartPage.dart
-/frontend/lib/pages/commisPage.dart
-/frontend/lib/pages/commisArtistPage.dart
-/frontend/lib/pages/commisPage.dart
-/frontend/lib/pages/commisRequestPage.dart
-/frontend/lib/pages/detailPage.dart
-/frontend/lib/pages/editPostPage.dart
-/frontend/lib/pages/notifPage.dart
-/frontend/lib/services/*
-/frontend/lib/utils/*
-/frontend/lib/widgets/*
