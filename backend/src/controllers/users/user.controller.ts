@@ -99,6 +99,45 @@ export class UsersController {
         }
     };
 
+    // UPGRADE ROLE customer → artist
+    upgradeToArtist = async (req: AuthRequest, res: Response) => {
+        try {
+            const userId = req.user!.id;
+
+            const [user] = await db
+                .select({ id: usersTable.id, role: usersTable.role })
+                .from(usersTable)
+                .where(eq(usersTable.id, userId));
+
+            if (!user) return res.status(404).json({ success: false, message: "User tidak ditemukan" });
+            if (user.role === "artist") {
+                return res.status(409).json({ success: false, message: "Akun sudah berstatus artist" });
+            }
+
+            // Update role
+            await db.update(usersTable)
+                .set({ role: "artist" })
+                .where(eq(usersTable.id, userId));
+
+            // Buat artist profile jika belum ada
+            const existing = await db.query.artistProfilesTable.findFirst({
+                where: eq(artistProfilesTable.userId, userId),
+            });
+            if (!existing) {
+                await db.insert(artistProfilesTable).values({ userId, isAvailable: true });
+            }
+
+            const updatedUser = await this._buildProfile(userId);
+            return res.json({
+                success: true,
+                message: "Role berhasil diupgrade ke artist",
+                data: { user: updatedUser },
+            });
+        } catch (error) {
+            return res.status(500).json({ success: false, message: "Terjadi kesalahan pada server" });
+        }
+    };
+
     private _buildProfile = async (userId: number) => {
         const [user] = await db
             .select({

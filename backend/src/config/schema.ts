@@ -13,6 +13,7 @@ import {
 export const USER_ROLES = ["customer", "artist", "admin"] as const;
 export const COMMISSION_STATUS = ["pending", "in_progress", "revision", "completed", "cancelled"] as const;
 export const FILE_TYPES = ["reference", "result"] as const;
+export const NOTIFICATION_TYPES = ["result_uploaded", "status_changed"] as const;
 
 // ─── USERS ────────────────────────────────────────────────────
 export const usersTable = mysqlTable("users", {
@@ -80,6 +81,18 @@ export const reviewsTable = mysqlTable("reviews", {
     artistId: int("artist_id").notNull().references(() => usersTable.id, { onDelete: "cascade" }),
     rating: int("rating").notNull(),
     comment: text("comment"),
+});
+
+// ─── NOTIFICATIONS ────────────────────────────────────────────
+export const notificationsTable = mysqlTable("notifications", {
+    id: int("id").autoincrement().primaryKey(),
+    userId: int("user_id").notNull().references(() => usersTable.id, { onDelete: "cascade" }),
+    commissionId: int("commission_id").notNull().references(() => commissionsTable.id, { onDelete: "cascade" }),
+    type: mysqlEnum("type", NOTIFICATION_TYPES).notNull(),
+    message: varchar("message", { length: 500 }).notNull(),
+    fileUrl: text("file_url"),
+    isRead: boolean("is_read").notNull().default(false),
+    createdAt: timestamp("created_at").defaultNow(),
 });
 
 // ─── FAVORITES ────────────────────────────────────────────────

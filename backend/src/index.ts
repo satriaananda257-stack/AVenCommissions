@@ -11,6 +11,7 @@ import servicesRoute from "./routes/services/services.route";
 import commissionsRoute from "./routes/commissions/commissions.route";
 import reviewsRoute from "./routes/reviews/reviews.route";
 import categoriesRoute from "./routes/categories/categories.route";
+import notificationsRoute from "./routes/notifications/notifications.route";
 
 const app = express();
 const PORT = Number(process.env.PORT) || 5000;
@@ -44,6 +45,7 @@ app.use("/api/v1/services", servicesRoute);
 app.use("/api/v1/commissions", commissionsRoute);
 app.use("/api/v1/reviews", reviewsRoute);
 app.use("/api/v1/categories", categoriesRoute);
+app.use("/api/v1/notifications", notificationsRoute);
 
 app.get("/", (_req, res) => {
     res.send("AVen Commission API");
