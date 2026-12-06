@@ -3,13 +3,16 @@
   "builds": [
     {
       "src": "backend/src/index.ts",
-      "use": "@vercel/node"
+      "use": "@vercel/node",
+      "config": {
+        "includeFiles": ["backend/src/**"]
+      }
     }
   ],
-  "routes": [
+  "rewrites": [
     {
-      "src": "/(.*)",
-      "dest": "backend/src/index.ts"
+      "source": "/(.*)",
+      "destination": "backend/src/index.ts"
     }
   ]
 }

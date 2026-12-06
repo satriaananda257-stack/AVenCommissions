@@ -24,7 +24,7 @@ app.use(cors({
     allowedHeaders: ["Content-Type", "Authorization"],
 }));
 
-app.options("*", cors());
+app.options(/(.*)/, cors());
 app.use(express.json());
 
 app.use("/api/v1/auth", authRoute);

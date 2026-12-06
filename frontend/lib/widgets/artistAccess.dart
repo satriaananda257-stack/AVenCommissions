@@ -5,6 +5,7 @@ import 'package:http/http.dart' as http;
 import 'dart:convert';
 import '../services/auth_service.dart';
 import '../pages/artistHomePage.dart';
+import '../pages/artistRequestPage.dart';
 import '../widgets/auth_dialog.dart';
 
 /// Bottom sheet menu utama — muncul saat icon container (index 0) ditekan.
@@ -108,6 +109,38 @@ class AppMenuSheet extends StatelessWidget {
               ],
             ),
           ),
+          const SizedBox(height: 8),
+
+          // Tombol "I want to become an Artist"
+          if (!isArtist)
+            Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: SizedBox(
+                width: double.infinity,
+                height: 50,
+                child: ElevatedButton.icon(
+                  onPressed: () {
+                    Navigator.pop(context);
+                    ArtistRequestPage.showAsPopup(context);
+                  },
+                  icon: const Icon(Icons.brush_outlined, size: 18),
+                  label: Text(
+                    'I want to become an Artist',
+                    style: GoogleFonts.poppins(
+                      fontWeight: FontWeight.w700,
+                      fontSize: 14,
+                    ),
+                  ),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xFFB5FF3A),
+                    foregroundColor: Colors.black,
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14)),
+                    elevation: 0,
+                  ),
+                ),
+              ),
+            ),
           const SizedBox(height: 8),
         ],
       ),

@@ -3,6 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 import '../services/auth_service.dart';
 import '../widgets/auth_dialog.dart';
 import 'commisRequestPage.dart';
+import 'artistRequestPage.dart';
 
 class accountPage extends StatefulWidget {
   const accountPage({super.key});
@@ -215,7 +216,7 @@ class _accountPageState extends State<accountPage> {
         SizedBox(
           width: double.infinity,
           child: ElevatedButton(
-            onPressed: () {},
+            onPressed: () => ArtistRequestPage.showAsPopup(context),
             style: ElevatedButton.styleFrom(
               backgroundColor: const Color(0xFF2C2D3E),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
