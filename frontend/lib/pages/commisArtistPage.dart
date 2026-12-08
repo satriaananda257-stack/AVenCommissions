@@ -35,7 +35,7 @@ class _CommisArtistPageState extends State<CommisArtistPage> {
     final token = AuthService.currentUser?.token;
     if (token == null) {
       setState(() {
-        _error = 'Tidak ada sesi login.';
+        _error = 'No login session.';
         _isLoading = false;
       });
       return;
@@ -63,13 +63,13 @@ class _CommisArtistPageState extends State<CommisArtistPage> {
         });
       } else {
         setState(() {
-          _error = data['message'] as String? ?? 'Gagal memuat pesanan.';
+          _error = data['message'] as String? ?? 'Failed to load orders.';
           _isLoading = false;
         });
       }
     } catch (_) {
       setState(() {
-        _error = 'Tidak dapat terhubung ke server.';
+        _error = 'Cannot connect to server.';
         _isLoading = false;
       });
     }
@@ -127,7 +127,7 @@ class _CommisArtistPageState extends State<CommisArtistPage> {
                               style: ElevatedButton.styleFrom(
                                   backgroundColor:
                                       const Color(0xFFB5FF3A)),
-                              child: Text('Coba lagi',
+                              child: Text('Try again',
                                   style: GoogleFonts.poppins(
                                       color: Colors.black)),
                             ),
@@ -145,7 +145,7 @@ class _CommisArtistPageState extends State<CommisArtistPage> {
                                     size: 56,
                                     color: Colors.black26),
                                 const SizedBox(height: 12),
-                                Text('Belum ada pesanan masuk.',
+                                Text('No incoming orders yet.',
                                     style: GoogleFonts.poppins(
                                         color: Colors.black38,
                                         fontSize: 15)),

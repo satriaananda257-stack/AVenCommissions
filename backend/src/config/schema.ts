@@ -95,11 +95,11 @@ export const notificationsTable = mysqlTable("notifications", {
     createdAt: timestamp("created_at").defaultNow(),
 });
 
-// ─── FAVORITES ────────────────────────────────────────────────
-export const favoritesTable = mysqlTable("favorites", {
+// ─── LIKED ────────────────────────────────────────────────────
+export const likedTable = mysqlTable("liked", {
     id: int("id").autoincrement().primaryKey(),
-    customerId: int("customer_id").notNull().references(() => usersTable.id, { onDelete: "cascade" }),
+    userId: int("user_id").notNull().references(() => usersTable.id, { onDelete: "cascade" }),
     artistId: int("artist_id").notNull().references(() => usersTable.id, { onDelete: "cascade" }),
 }, (table) => ({
-    uniqueFavorite: uniqueIndex("unique_favorite").on(table.customerId, table.artistId),
+    uniqueLiked: uniqueIndex("unique_liked").on(table.userId, table.artistId),
 }));

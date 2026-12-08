@@ -7,10 +7,9 @@ const router = Router();
 
 router.get("/me", authenticate, usersController.getMyProfile as RequestHandler);
 router.patch("/me", authenticate, uploadSingleImage, usersController.updateMyProfile as RequestHandler);
-router.post("/me/upgrade-to-artist", authenticate, usersController.upgradeToArtist as RequestHandler);
-router.get("/me/favorites", authenticate, usersController.getMyFavorites as RequestHandler);
+router.get("/me/liked", authenticate, usersController.getMyLiked as RequestHandler);
 router.get("/:id", usersController.getUserProfile as RequestHandler);
-router.post("/:id/favorite", authenticate, usersController.addFavorite as RequestHandler);
-router.delete("/:id/favorite", authenticate, usersController.removeFavorite as RequestHandler);
+router.post("/:id/like", authenticate, usersController.likeArtist as RequestHandler);
+router.delete("/:id/like", authenticate, usersController.unlikeArtist as RequestHandler);
 
 export default router;

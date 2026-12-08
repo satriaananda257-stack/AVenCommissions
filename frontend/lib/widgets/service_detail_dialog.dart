@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../utils/auth_guard.dart';
-import 'commision_form_dialog.dart';
+import '../pages/orderServicesPages.dart';
 
 class ServiceDetailDialog extends StatefulWidget {
   final Map<String, dynamic> service;
@@ -272,7 +272,7 @@ class _ServiceDetailDialogState extends State<ServiceDetailDialog> {
         GestureDetector(
           onTap: () => requireAuth(context, () {
             Navigator.pop(context);
-            CommissFormDialog.show(context, widget.service);
+            OrderServicesPage.push(context, widget.service);
           }),
           child: Row(
             children: [

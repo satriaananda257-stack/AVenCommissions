@@ -14,7 +14,12 @@ import { uploadToCloudinary } from "../../services/cloudinary.services";
 
 const createCommissionSchema = z.object({
     serviceId: z.coerce.number().int().positive(),
-    description: z.string().min(1),
+    customerName: z.string().min(1),
+    license: z.enum(["Personal", "Commercial: Content (+50%)", "Commercial: Merchandising (+100%)"]),
+    referenceLinks: z.string().array().default([]),
+    streamPermission: z.string().min(1),
+    deadline: z.string().nullish(),
+    extraInfo: z.string().default(""),
 });
 
 const commissionIdSchema = z.object({ id: z.coerce.number().int().positive() });
@@ -36,10 +41,21 @@ export class CommissionsController {
     createCommission = async (req: AuthRequest, res: Response) => {
         try {
             const customerId = req.user!.id;
-            const { serviceId, description } = createCommissionSchema.parse(req.body);
+            const parsed = createCommissionSchema.parse(req.body);
+            const { serviceId, customerName, license, referenceLinks, streamPermission, deadline, extraInfo } = parsed;
 
             const service = await db.query.servicesTable.findFirst({ where: eq(servicesTable.id, serviceId) });
             if (!service) return res.status(404).json({ success: false, message: "Service tidak ditemukan" });
+
+            // Simpan semua field terstruktur sebagai JSON di kolom description
+            const descriptionJson = JSON.stringify({
+                customerName,
+                license,
+                referenceLinks: referenceLinks ?? [],
+                streamPermission,
+                deadline: deadline ?? null,
+                extraInfo: extraInfo ?? "",
+            });
 
             const [inserted] = await db
                 .insert(commissionsTable)
@@ -47,7 +63,7 @@ export class CommissionsController {
                     customerId,
                     artistId: service.artistId,
                     serviceId,
-                    description,
+                    description: descriptionJson,
                     totalPrice: service.price,
                 })
                 .$returningId();
@@ -58,6 +74,10 @@ export class CommissionsController {
 
             return res.status(201).json({ success: true, message: "Commission created", data: { commission } });
         } catch (error) {
+            console.error("[createCommission] Error:", error);
+            if (error instanceof z.ZodError) {
+                return res.status(400).json({ success: false, message: "Data tidak valid", errors: (error as z.ZodError).issues });
+            }
             return res.status(500).json({ success: false, message: "Terjadi kesalahan pada server" });
         }
     };
@@ -96,7 +116,7 @@ export class CommissionsController {
         try {
             const artistId = req.user!.id;
 
-            const commissions = await db
+            const rows = await db
                 .select({
                     id: commissionsTable.id,
                     description: commissionsTable.description,
@@ -114,6 +134,13 @@ export class CommissionsController {
                 .innerJoin(servicesTable, eq(commissionsTable.serviceId, servicesTable.id))
                 .innerJoin(usersTable, eq(commissionsTable.customerId, usersTable.id))
                 .where(eq(commissionsTable.artistId, artistId));
+
+            // Parse structured description JSON for each commission
+            const commissions = rows.map((row) => {
+                let parsedDetails: Record<string, unknown> = {};
+                try { parsedDetails = JSON.parse(row.description); } catch {}
+                return { ...row, details: parsedDetails };
+            });
 
             return res.json({ success: true, message: "Commissions retrieved", data: { commissions } });
         } catch (error) {

@@ -189,7 +189,7 @@ class _accountPageState extends State<accountPage> {
         const SizedBox(height: 12),
         _buildListTile('Characters'),
         const SizedBox(height: 12),
-        _buildListTile('Saved'),
+        _buildListTile('Liked'),
         const SizedBox(height: 12),
 
         // Get Help Card

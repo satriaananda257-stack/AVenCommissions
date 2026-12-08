@@ -342,7 +342,7 @@ class _homePageState extends State<homePage> {
                 const Icon(Icons.image_not_supported_outlined,
                     color: Colors.white24, size: 48),
                 const SizedBox(height: 12),
-                Text('Belum ada services tersedia',
+                Text('No services available yet',
                     style: GoogleFonts.poppins(color: Colors.white38)),
               ],
             ),
@@ -515,37 +515,159 @@ class _MasonryServiceCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final colorIndex = ((service['id'] as int? ?? 0)) % _colors.length;
     final thumbnail = service['thumbnail'] as String?;
+    final artistUsername = service['artistUsername'] as String? ?? '';
+    final artistPicture = service['artistProfilePicture'] as String?;
+    final isAvailable = service['isAvailable'] as bool? ?? true;
+
+    // Badge label: OPEN / WAITLIST / nothing
+    final String? badgeLabel = isAvailable ? 'OPEN' : 'WAITLIST';
+    final Color badgeColor =
+        isAvailable ? const Color(0xFFB5FF3A) : const Color(0xFF20D1C8);
+    final Color badgeText = Colors.black;
 
     return GestureDetector(
       onTap: onTap,
-      child: Container(
-        decoration: BoxDecoration(
-          color: _colors[colorIndex],
-          borderRadius: BorderRadius.circular(10),
-        ),
-        clipBehavior: Clip.hardEdge,
-        child: thumbnail != null
-            ? Image.network(
-                thumbnail,
-                width: double.infinity,
-                fit: BoxFit.cover,
-                errorBuilder: (_, e, s) => Container(
-                  height: 160,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          // ── Thumbnail + badge + heart ──────────────────
+          Stack(
+            children: [
+              // Image
+              Container(
+                decoration: BoxDecoration(
                   color: _colors[colorIndex],
-                  child: const Center(
-                    child: Icon(Icons.image_outlined,
-                        color: Colors.white12, size: 36),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                clipBehavior: Clip.hardEdge,
+                child: thumbnail != null
+                    ? Image.network(
+                        thumbnail,
+                        width: double.infinity,
+                        fit: BoxFit.cover,
+                        errorBuilder: (_, e, s) => Container(
+                          height: 160,
+                          color: _colors[colorIndex],
+                          child: const Center(
+                            child: Icon(Icons.image_outlined,
+                                color: Colors.white12, size: 36),
+                          ),
+                        ),
+                      )
+                    : Container(
+                        height: 160,
+                        color: _colors[colorIndex],
+                        child: const Center(
+                          child: Icon(Icons.image_outlined,
+                              color: Colors.white12, size: 36),
+                        ),
+                      ),
+              ),
+
+              // Badge OPEN / WAITLIST — top left
+              Positioned(
+                top: 8,
+                left: 8,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                      horizontal: 8, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: badgeColor,
+                    borderRadius: BorderRadius.circular(6),
+                  ),
+                  child: Text(
+                    badgeLabel ?? '',
+                    style: GoogleFonts.poppins(
+                      color: badgeText,
+                      fontSize: 10,
+                      fontWeight: FontWeight.w800,
+                    ),
                   ),
                 ),
-              )
-            : Container(
-                height: 160,
-                color: _colors[colorIndex],
-                child: const Center(
-                  child: Icon(Icons.image_outlined,
-                      color: Colors.white12, size: 36),
+              ),
+
+              // Heart — bottom right
+              Positioned(
+                bottom: 8,
+                right: 8,
+                child: Container(
+                  width: 30,
+                  height: 30,
+                  decoration: BoxDecoration(
+                    color: Colors.black.withValues(alpha: 0.45),
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(Icons.favorite_border,
+                      color: Colors.white70, size: 16),
                 ),
               ),
+            ],
+          ),
+
+          // ── Artist info row ────────────────────────────
+          if (artistUsername.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(2, 7, 2, 2),
+              child: Row(
+                children: [
+                  // Avatar
+                  CircleAvatar(
+                    radius: 13,
+                    backgroundColor: const Color(0xFF33354A),
+                    backgroundImage: artistPicture != null
+                        ? NetworkImage(artistPicture)
+                        : null,
+                    child: artistPicture == null
+                        ? Text(
+                            artistUsername.isNotEmpty
+                                ? artistUsername[0].toUpperCase()
+                                : '?',
+                            style: GoogleFonts.poppins(
+                                color: Colors.white,
+                                fontSize: 11,
+                                fontWeight: FontWeight.w600),
+                          )
+                        : null,
+                  ),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Flexible(
+                              child: Text(
+                                artistUsername,
+                                style: GoogleFonts.poppins(
+                                  color: Colors.white,
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                            const SizedBox(width: 3),
+                            const Icon(Icons.verified,
+                                color: Colors.blue, size: 11),
+                          ],
+                        ),
+                        Text(
+                          '@$artistUsername',
+                          style: GoogleFonts.poppins(
+                            color: Colors.white38,
+                            fontSize: 10,
+                          ),
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+        ],
       ),
     );
   }

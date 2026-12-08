@@ -7,6 +7,7 @@ import 'dart:convert';
 import '../services/auth_service.dart';
 import '../utils/currency_format.dart';
 import '../widgets/review_dialog.dart';
+import 'commissionDetailPage.dart';
 import 'homePage.dart';
 
 class CommisRequestPage extends StatefulWidget {
@@ -74,7 +75,7 @@ class _CommisRequestContentState extends State<_CommisRequestContent> {
     final token = AuthService.currentUser?.token;
     if (token == null) {
       setState(() {
-        _error = 'Tidak ada sesi login.';
+        _error = 'No login session.';
         _isLoading = false;
       });
       return;
@@ -102,13 +103,13 @@ class _CommisRequestContentState extends State<_CommisRequestContent> {
         });
       } else {
         setState(() {
-          _error = data['message'] as String? ?? 'Gagal memuat pesanan.';
+          _error = data['message'] as String? ?? 'Failed to load orders.';
           _isLoading = false;
         });
       }
     } catch (_) {
       setState(() {
-        _error = 'Tidak dapat terhubung ke server.';
+        _error = 'Cannot connect to server.';
         _isLoading = false;
       });
     }
@@ -218,7 +219,7 @@ class _CommisRequestContentState extends State<_CommisRequestContent> {
                           const SizedBox(height: 12),
                           ElevatedButton(
                             onPressed: _fetchCommissions,
-                            child: const Text('Coba lagi'),
+                            child: const Text('Try again'),
                           ),
                         ],
                       ),
@@ -258,14 +259,14 @@ class _CommisRequestContentState extends State<_CommisRequestContent> {
                       ),
                     )),
             const SizedBox(height: 16),
-            Text('Belum ada pesanan',
+            Text('No orders yet',
                 style: GoogleFonts.poppins(
                     color: Colors.white,
                     fontSize: 18,
                     fontWeight: FontWeight.w700)),
             const SizedBox(height: 6),
             Text(
-                'Semua pesanan kamu yang sedang berjalan dan selesai akan muncul di sini.',
+                'All your active and completed orders will appear here.',
                 textAlign: TextAlign.center,
                 style:
                     GoogleFonts.poppins(color: Colors.white54, fontSize: 13)),
@@ -371,16 +372,18 @@ class _CommissionCardState extends State<_CommissionCard> {
             ? Colors.white
             : Colors.black;
 
-    return Container(
-      margin: const EdgeInsets.only(bottom: 10),
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: const Color(0xFF252840),
-        borderRadius: BorderRadius.circular(14),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
+    return GestureDetector(
+      onTap: () => CommissionDetailPage.push(context, widget.commission),
+      child: Container(
+        margin: const EdgeInsets.only(bottom: 10),
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: const Color(0xFF252840),
+          borderRadius: BorderRadius.circular(14),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
           Row(
             children: [
               // Thumbnail
@@ -476,7 +479,7 @@ class _CommissionCardState extends State<_CommissionCard> {
             const SizedBox(height: 10),
             const Divider(color: Colors.white10),
             const SizedBox(height: 8),
-            Text('Hasil Art',
+            Text('Artwork Results',
                 style: GoogleFonts.poppins(
                     color: Colors.white70,
                     fontSize: 11,
@@ -529,7 +532,7 @@ class _CommissionCardState extends State<_CommissionCard> {
               ),
             ),
             const SizedBox(height: 4),
-            Text('Tap gambar untuk download',
+            Text('Tap image to download',
                 style: GoogleFonts.poppins(
                     color: Colors.white38, fontSize: 10)),
           ],
@@ -543,7 +546,7 @@ class _CommissionCardState extends State<_CommissionCard> {
                 onPressed: () => ReviewDialog.show(context, widget.commission),
                 icon: const Icon(Icons.star_outline_rounded,
                     size: 16, color: Color(0xFFFFD700)),
-                label: Text('Beri Ulasan',
+                label: Text('Leave a Review',
                     style: GoogleFonts.poppins(
                         color: const Color(0xFFFFD700),
                         fontSize: 12,
@@ -559,8 +562,9 @@ class _CommissionCardState extends State<_CommissionCard> {
             ),
           ],
         ],
+        ),
       ),
-    );
+    ); // close GestureDetector
   }
 
   static Widget _fallbackIcon() {

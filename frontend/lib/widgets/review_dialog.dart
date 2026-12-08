@@ -53,7 +53,7 @@ class _ReviewDialogState extends State<ReviewDialog> {
 
   Future<void> _submit() async {
     if (_rating == 0) {
-      setState(() => _error = 'Pilih rating bintang terlebih dahulu.');
+      setState(() => _error = 'Please select a star rating first.');
       return;
     }
 
@@ -91,13 +91,13 @@ class _ReviewDialogState extends State<ReviewDialog> {
         widget.onReviewSubmitted?.call();
       } else {
         setState(() {
-          _error = data['message'] as String? ?? 'Gagal mengirim ulasan.';
+          _error = data['message'] as String? ?? 'Failed to submit review.';
           _isLoading = false;
         });
       }
     } catch (_) {
       setState(() {
-        _error = 'Tidak dapat terhubung ke server.';
+        _error = 'Cannot connect to server.';
         _isLoading = false;
       });
     }
@@ -136,7 +136,7 @@ class _ReviewDialogState extends State<ReviewDialog> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Beri Ulasan',
+                    Text('Leave a Review',
                         style: GoogleFonts.poppins(
                             color: Colors.white,
                             fontWeight: FontWeight.w700,
@@ -196,7 +196,7 @@ class _ReviewDialogState extends State<ReviewDialog> {
           const SizedBox(height: 20),
 
           // Comment
-          Text('Komentar (opsional)',
+          Text('Comment (optional)',
               style: GoogleFonts.poppins(
                   color: Colors.white70,
                   fontSize: 13,
@@ -213,7 +213,7 @@ class _ReviewDialogState extends State<ReviewDialog> {
               maxLength: 1000,
               style: GoogleFonts.poppins(color: Colors.white, fontSize: 13),
               decoration: InputDecoration(
-                hintText: 'Bagaimana pengalaman kamu dengan artist ini?',
+                hintText: 'How was your experience with this artist?',
                 hintStyle:
                     GoogleFonts.poppins(color: Colors.white38, fontSize: 13),
                 border: InputBorder.none,
@@ -261,7 +261,7 @@ class _ReviewDialogState extends State<ReviewDialog> {
                       child:
                           CircularProgressIndicator(strokeWidth: 2, color: Colors.black),
                     )
-                  : Text('Kirim Ulasan',
+                  : Text('Submit Review',
                       style: GoogleFonts.poppins(
                           color: Colors.black,
                           fontWeight: FontWeight.w700,
@@ -282,13 +282,13 @@ class _ReviewDialogState extends State<ReviewDialog> {
           const Icon(Icons.check_circle_rounded,
               color: Color(0xFF4CAF50), size: 56),
           const SizedBox(height: 16),
-          Text('Ulasan Terkirim!',
+          Text('Review Submitted!',
               style: GoogleFonts.poppins(
                   color: Colors.white,
                   fontWeight: FontWeight.w700,
                   fontSize: 18)),
           const SizedBox(height: 8),
-          Text('Terima kasih atas ulasan kamu.',
+          Text('Thank you for your review.',
               textAlign: TextAlign.center,
               style:
                   GoogleFonts.poppins(color: Colors.white54, fontSize: 13)),

@@ -149,7 +149,7 @@ class _commisPageState extends State<commisPage> {
             )
           else if (_services.isEmpty)
             Center(
-              child: Text('Belum ada layanan tersedia',
+              child: Text('No services available yet',
                   style: GoogleFonts.poppins(color: Colors.white54)),
             )
           else

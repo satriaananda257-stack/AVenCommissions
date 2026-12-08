@@ -5,6 +5,7 @@ import 'package:http/http.dart' as http;
 import 'dart:convert';
 import '../services/auth_service.dart';
 import '../utils/currency_format.dart';
+import '../pages/commissionDetailPage.dart';
 import 'commission_process_dialog.dart';
 
 class CommissionArtistDetail extends StatefulWidget {
@@ -26,6 +27,8 @@ class CommissionArtistDetail extends StatefulWidget {
 class _CommissionArtistDetailState extends State<CommissionArtistDetail> {
   late String _currentStatus;
   bool _isLoading = false;
+  List<String> _referenceFiles = [];
+  bool _loadingFiles = false;
 
   String get _base {
     if (kIsWeb) return 'http://localhost:5000/api/v1';
@@ -37,6 +40,34 @@ class _CommissionArtistDetailState extends State<CommissionArtistDetail> {
     super.initState();
     _currentStatus =
         (widget.commission['status'] as String? ?? 'pending').toLowerCase();
+    _fetchReferenceFiles();
+  }
+
+  Future<void> _fetchReferenceFiles() async {
+    final token = AuthService.currentUser?.token;
+    if (token == null) return;
+    final id = widget.commission['id'];
+
+    setState(() => _loadingFiles = true);
+    try {
+      final res = await http.get(
+        Uri.parse('$_base/commissions/$id/files'),
+        headers: {'Authorization': 'Bearer $token'},
+      ).timeout(const Duration(seconds: 10));
+
+      final data = jsonDecode(res.body) as Map<String, dynamic>;
+      if (res.statusCode == 200 && data['success'] == true) {
+        final files = (data['data']['files'] as List).cast<Map<String, dynamic>>();
+        setState(() {
+          _referenceFiles = files
+              .where((f) => f['fileType'] == 'reference')
+              .map((f) => f['fileUrl'] as String)
+              .toList();
+        });
+      }
+    } catch (_) {} finally {
+      if (mounted) setState(() => _loadingFiles = false);
+    }
   }
 
   Future<void> _updateStatus(String newStatus) async {
@@ -64,26 +95,29 @@ class _CommissionArtistDetailState extends State<CommissionArtistDetail> {
         widget.onStatusChanged?.call(updated);
 
         if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(
-                updated == 'in_progress'
-                    ? 'Commission accepted!'
-                    : 'Commission rejected.',
-                style: GoogleFonts.poppins(),
+          if (updated == 'in_progress') {
+            // Tutup dialog, lalu buka CommissionDetailPage
+            Navigator.pop(context);
+            CommissionDetailPage.push(context, {
+              ...widget.commission,
+              'status': updated,
+            });
+          } else if (updated == 'cancelled') {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text('Commission rejected.', style: GoogleFonts.poppins()),
+                backgroundColor: Colors.red,
               ),
-              backgroundColor:
-                  updated == 'in_progress' ? Colors.green : Colors.red,
-            ),
-          );
-          if (updated == 'cancelled') Navigator.pop(context);
+            );
+            Navigator.pop(context);
+          }
         }
       } else {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(
-                  data['message'] as String? ?? 'Gagal mengubah status.',
+                  data['message'] as String? ?? 'Failed to update status.',
                   style: GoogleFonts.poppins()),
               backgroundColor: Colors.red,
             ),
@@ -94,7 +128,7 @@ class _CommissionArtistDetailState extends State<CommissionArtistDetail> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Tidak dapat terhubung ke server.',
+            content: Text('Cannot connect to server.',
                 style: GoogleFonts.poppins()),
             backgroundColor: Colors.red,
           ),
@@ -131,6 +165,12 @@ class _CommissionArtistDetailState extends State<CommissionArtistDetail> {
     final price = widget.commission['totalPrice']?.toString() ?? '0';
     final thumbnail = widget.commission['serviceThumbnail'] as String?;
     final description = widget.commission['description'] as String?;
+
+    // Parse structured JSON description
+    Map<String, dynamic> brief = {};
+    if (description != null && description.trim().startsWith('{')) {
+      try { brief = jsonDecode(description) as Map<String, dynamic>; } catch (_) {}
+    }
 
     final statusUpper = _currentStatus.toUpperCase();
 
@@ -303,16 +343,83 @@ class _CommissionArtistDetailState extends State<CommissionArtistDetail> {
                         borderRadius: BorderRadius.circular(12),
                         border: Border.all(color: const Color(0xFFEEEEF5)),
                       ),
-                      child: Text(
-                        description?.isNotEmpty == true
-                            ? description!
-                            : 'Tidak ada deskripsi brief.',
-                        style: GoogleFonts.poppins(
-                            fontSize: 13,
-                            color: Colors.black87,
-                            height: 1.5),
-                      ),
+                      child: brief.isNotEmpty
+                          ? Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                _briefRow('License', brief['license'] as String? ?? '-'),
+                                _briefRow('Stream Permission', brief['streamPermission'] as String? ?? '-'),
+                                _briefRow('Deadline', brief['deadline'] as String? ?? 'None'),
+                                if ((brief['referenceLinks'] as List?)?.isNotEmpty ?? false)
+                                  _briefRow('Reference Links',
+                                      (brief['referenceLinks'] as List).cast<String>().join(', ')),
+                                _briefRow('Extra Info',
+                                    (brief['extraInfo'] as String?)?.isEmpty ?? true
+                                        ? 'None'
+                                        : brief['extraInfo'] as String),
+                              ],
+                            )
+                          : Text(
+                              description?.isNotEmpty == true ? description! : 'No brief provided.',
+                              style: GoogleFonts.poppins(
+                                  fontSize: 13, color: Colors.black87, height: 1.5),
+                            ),
                     ),
+                    // Reference Files from customer
+                    const SizedBox(height: 20),
+                    Text('Reference Files',
+                        style: GoogleFonts.poppins(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                            color: Colors.black87)),
+                    const SizedBox(height: 8),
+                    if (_loadingFiles)
+                      const SizedBox(
+                        height: 60,
+                        child: Center(
+                          child: SizedBox(
+                            width: 20, height: 20,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          ),
+                        ),
+                      )
+                    else if (_referenceFiles.isEmpty)
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.all(14),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFF8F8FC),
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(color: const Color(0xFFEEEEF5)),
+                        ),
+                        child: Text('No reference files uploaded.',
+                            style: GoogleFonts.poppins(
+                                fontSize: 13, color: Colors.black38)),
+                      )
+                    else
+                      SizedBox(
+                        height: 100,
+                        child: ListView.separated(
+                          scrollDirection: Axis.horizontal,
+                          itemCount: _referenceFiles.length,
+                          separatorBuilder: (_, __) => const SizedBox(width: 8),
+                          itemBuilder: (_, i) => ClipRRect(
+                            borderRadius: BorderRadius.circular(10),
+                            child: Image.network(
+                              _referenceFiles[i],
+                              width: 100,
+                              height: 100,
+                              fit: BoxFit.cover,
+                              errorBuilder: (_, __, ___) => Container(
+                                width: 100, height: 100,
+                                color: const Color(0xFFEEEEF5),
+                                child: const Icon(Icons.broken_image,
+                                    color: Colors.black26),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
                   ],
                 ),
               ),
@@ -402,8 +509,8 @@ class _CommissionArtistDetailState extends State<CommissionArtistDetail> {
                 Flexible(
                   child: Text(
                     _currentStatus == 'in_progress'
-                        ? 'Sedang dikerjakan'
-                        : 'Butuh revisi',
+                        ? 'In Progress'
+                        : 'Needs Revision',
                     style: GoogleFonts.poppins(
                         color: _statusColor(_currentStatus),
                         fontSize: 11,
@@ -451,6 +558,30 @@ class _CommissionArtistDetailState extends State<CommissionArtistDetail> {
         child: Text('Close Details',
             style: GoogleFonts.poppins(
                 color: Colors.white, fontWeight: FontWeight.w600)),
+      ),
+    );
+  }
+
+  Widget _briefRow(String label, String value) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(
+            width: 130,
+            child: Text(label,
+                style: GoogleFonts.poppins(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: Colors.black45)),
+          ),
+          Expanded(
+            child: Text(value,
+                style: GoogleFonts.poppins(
+                    fontSize: 12, color: Colors.black87, height: 1.4)),
+          ),
+        ],
       ),
     );
   }

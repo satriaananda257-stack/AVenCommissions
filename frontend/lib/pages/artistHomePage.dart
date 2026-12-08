@@ -8,6 +8,7 @@ import '../services/auth_service.dart';
 import '../utils/currency_format.dart';
 import 'commisArtistPage.dart';
 import 'accountPage.dart';
+import 'createServicesPage.dart';
 
 class artistHomePage extends StatefulWidget {
   const artistHomePage({super.key});
@@ -356,15 +357,10 @@ class _artistHomePageState extends State<artistHomePage> {
   }
 
   void _showCreateServiceDialog() {
-    showDialog(
-      context: context,
-      builder: (_) => _CreateServiceDialog(
-        onCreated: () {
-          Navigator.pop(context);
-          _loadMyServices();
-        },
-      ),
-    );
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => const CreateServicesPage()),
+    ).then((_) => _loadMyServices());
   }
 }
 
@@ -461,211 +457,4 @@ class _ServiceCard extends StatelessWidget {
   }
 }
 
-// ─── CREATE SERVICE DIALOG ────────────────────────────────
-class _CreateServiceDialog extends StatefulWidget {
-  final VoidCallback onCreated;
-  const _CreateServiceDialog({required this.onCreated});
 
-  @override
-  State<_CreateServiceDialog> createState() =>
-      _CreateServiceDialogState();
-}
-
-class _CreateServiceDialogState extends State<_CreateServiceDialog> {
-  final _titleCtrl = TextEditingController();
-  final _descCtrl = TextEditingController();
-  final _priceCtrl = TextEditingController();
-  final _daysCtrl = TextEditingController();
-  bool _loading = false;
-  String? _error;
-
-  static String get _base {
-    if (kIsWeb) return 'http://localhost:5000/api/v1';
-    return 'http://10.0.2.2:5000/api/v1';
-  }
-
-  Future<void> _submit() async {
-    if (_titleCtrl.text.isEmpty || _priceCtrl.text.isEmpty) {
-      setState(() => _error = 'Title and price are required');
-      return;
-    }
-    setState(() {
-      _loading = true;
-      _error = null;
-    });
-
-    try {
-      final token = AuthService.currentUser?.token;
-      final res = await http
-          .post(
-            Uri.parse('$_base/services'),
-            headers: {
-              'Content-Type': 'application/json',
-              if (token != null) 'Authorization': 'Bearer $token',
-            },
-            body: jsonEncode({
-              'categoryId': 1,
-              'title': _titleCtrl.text.trim(),
-              'description': _descCtrl.text.trim(),
-              'price': double.tryParse(_priceCtrl.text) ?? 0,
-              'estimatedDays': int.tryParse(_daysCtrl.text) ?? 7,
-            }),
-          )
-          .timeout(const Duration(seconds: 10));
-
-      if (res.statusCode == 201) {
-        widget.onCreated();
-      } else {
-        final data = jsonDecode(res.body);
-        setState(() {
-          _loading = false;
-          _error = data['message'] ?? 'Failed';
-        });
-      }
-    } catch (e) {
-      setState(() {
-        _loading = false;
-        _error = 'Connection error';
-      });
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Dialog(
-      backgroundColor: Colors.white,
-      insetPadding:
-          const EdgeInsets.symmetric(horizontal: 20, vertical: 32),
-      shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16)),
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text('Create Service',
-                style: GoogleFonts.poppins(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w700,
-                    color: Colors.black87)),
-            const SizedBox(height: 16),
-
-            if (_error != null) ...[
-              Container(
-                padding: const EdgeInsets.all(10),
-                decoration: BoxDecoration(
-                    color: Colors.red.shade50,
-                    borderRadius: BorderRadius.circular(8)),
-                child: Text(_error!,
-                    style: GoogleFonts.poppins(
-                        color: Colors.red, fontSize: 12)),
-              ),
-              const SizedBox(height: 12),
-            ],
-
-            _field('Title', _titleCtrl, 'e.g. Anime Fullbody Commission'),
-            const SizedBox(height: 12),
-            _field('Description', _descCtrl, 'Describe your service...',
-                maxLines: 3),
-            const SizedBox(height: 12),
-            Row(
-              children: [
-                Expanded(
-                    child: _field(
-                        'Price (IDR)', _priceCtrl, '50000',
-                        isNumber: true)),
-                const SizedBox(width: 10),
-                Expanded(
-                    child: _field('Est. Days', _daysCtrl, '7',
-                        isNumber: true)),
-              ],
-            ),
-            const SizedBox(height: 20),
-
-            Row(
-              children: [
-                Expanded(
-                  child: OutlinedButton(
-                    onPressed: () => Navigator.pop(context),
-                    style: OutlinedButton.styleFrom(
-                      side: const BorderSide(color: Colors.black26),
-                      shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(8)),
-                      padding:
-                          const EdgeInsets.symmetric(vertical: 12),
-                    ),
-                    child: Text('Cancel',
-                        style: GoogleFonts.poppins(
-                            color: Colors.black54)),
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: ElevatedButton(
-                    onPressed: _loading ? null : _submit,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFFB5FF3A),
-                      elevation: 0,
-                      shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(8)),
-                      padding:
-                          const EdgeInsets.symmetric(vertical: 12),
-                    ),
-                    child: _loading
-                        ? const SizedBox(
-                            width: 18,
-                            height: 18,
-                            child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                                color: Colors.black))
-                        : Text('Create',
-                            style: GoogleFonts.poppins(
-                                color: Colors.black,
-                                fontWeight: FontWeight.w700)),
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _field(String label, TextEditingController ctrl, String hint,
-      {int maxLines = 1, bool isNumber = false}) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(label,
-            style: GoogleFonts.poppins(
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
-                color: Colors.black54)),
-        const SizedBox(height: 4),
-        TextField(
-          controller: ctrl,
-          maxLines: maxLines,
-          keyboardType:
-              isNumber ? TextInputType.number : TextInputType.text,
-          style: GoogleFonts.poppins(
-              fontSize: 13, color: Colors.black87),
-          decoration: InputDecoration(
-            hintText: hint,
-            hintStyle: GoogleFonts.poppins(
-                fontSize: 13, color: Colors.black26),
-            filled: true,
-            fillColor: const Color(0xFFF5F5FA),
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(8),
-              borderSide: BorderSide.none,
-            ),
-            contentPadding: const EdgeInsets.symmetric(
-                horizontal: 12, vertical: 10),
-          ),
-        ),
-      ],
-    );
-  }
-}

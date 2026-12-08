@@ -64,8 +64,8 @@ class _NotifContentState extends State<_NotifContent> {
     final token = AuthService.currentUser?.token;
     if (token == null) {
       setState(() {
-        _isLoading = false;
-        _error = 'Belum login.';
+        _error = 'Please log in first.';
+      _isLoading = false;
       });
       return;
     }
@@ -90,13 +90,13 @@ class _NotifContentState extends State<_NotifContent> {
         });
       } else {
         setState(() {
-          _error = data['message'] as String? ?? 'Gagal memuat notifikasi.';
+          _error = data['message'] as String? ?? 'Failed to load notifications.';
           _isLoading = false;
         });
       }
     } catch (_) {
       setState(() {
-        _error = 'Tidak dapat terhubung ke server.';
+        _error = 'Cannot connect to server.';
         _isLoading = false;
       });
     }
@@ -217,7 +217,7 @@ class _NotifContentState extends State<_NotifContent> {
             style: ElevatedButton.styleFrom(
                 backgroundColor: const Color(0xFFB5FF3A)),
             child:
-                Text('Coba lagi', style: GoogleFonts.poppins(color: Colors.black)),
+                Text('Try again', style: GoogleFonts.poppins(color: Colors.black)),
           ),
         ],
       ),
@@ -243,14 +243,14 @@ class _NotifContentState extends State<_NotifContent> {
               ),
             ),
             const SizedBox(height: 20),
-            Text('Belum ada notifikasi',
+            Text('No notifications yet',
                 style: GoogleFonts.poppins(
                     color: Colors.white,
                     fontSize: 18,
                     fontWeight: FontWeight.w700)),
             const SizedBox(height: 8),
             Text(
-              'Notifikasi hasil art, perubahan status commission, dan aktivitas lain akan muncul di sini.',
+            'Artwork results, commission status changes, and other activity will appear here.',
               textAlign: TextAlign.center,
               style: GoogleFonts.poppins(
                   color: Colors.white54, fontSize: 13, height: 1.5),
@@ -372,10 +372,10 @@ class _NotifItem extends StatelessWidget {
     try {
       final dt = DateTime.parse(isoString).toLocal();
       final diff = DateTime.now().difference(dt);
-      if (diff.inMinutes < 1) return 'Baru saja';
-      if (diff.inMinutes < 60) return '${diff.inMinutes} menit lalu';
-      if (diff.inHours < 24) return '${diff.inHours} jam lalu';
-      if (diff.inDays < 7) return '${diff.inDays} hari lalu';
+      if (diff.inMinutes < 1) return 'Just now';
+      if (diff.inMinutes < 60) return '${diff.inMinutes}m ago';
+      if (diff.inHours < 24) return '${diff.inHours}h ago';
+      if (diff.inDays < 7) return '${diff.inDays}d ago';
       return '${dt.day}/${dt.month}/${dt.year}';
     } catch (_) {
       return '';

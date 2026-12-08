@@ -1,10 +1,8 @@
-import 'dart:convert';
 import 'package:flutter/material.dart';
-import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:google_fonts/google_fonts.dart';
-import 'package:http/http.dart' as http;
 import '../services/auth_service.dart';
 import '../widgets/auth_dialog.dart';
+import 'formArtistRequestPage.dart';
 
 class ArtistRequestPage extends StatefulWidget {
   const ArtistRequestPage({super.key});
@@ -26,11 +24,6 @@ class ArtistRequestPage extends StatefulWidget {
 class _ArtistRequestPageState extends State<ArtistRequestPage> {
   bool _loading = false;
 
-  static String get _base {
-    if (kIsWeb) return 'http://localhost:5000/api/v1';
-    return 'http://10.0.2.2:5000/api/v1';
-  }
-
   Future<void> _upgradeToArtist() async {
     final user = AuthService.currentUser;
 
@@ -41,44 +34,12 @@ class _ArtistRequestPageState extends State<ArtistRequestPage> {
     }
 
     if (user.role == 'artist') {
-      _showSnack('Akun kamu sudah berstatus artist ✨', isError: false);
+      _showSnack('Your account is already an artist ✨', isError: false);
       return;
     }
 
-    setState(() => _loading = true);
-
-    try {
-      final res = await http.post(
-        Uri.parse('$_base/users/me/upgrade-to-artist'),
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': 'Bearer ${user.token}',
-        },
-      ).timeout(const Duration(seconds: 10));
-
-      final data = jsonDecode(res.body) as Map<String, dynamic>;
-
-      if (res.statusCode == 200 && data['success'] == true) {
-        final updatedUser = data['data']['user'] as Map<String, dynamic>;
-        AuthService.currentUser = AuthUser(
-          id: updatedUser['id'] as int,
-          username: updatedUser['username'] as String,
-          email: updatedUser['email'] as String,
-          role: updatedUser['role'] as String,
-          profilePicture: updatedUser['profilePicture'] as String?,
-          token: user.token,
-        );
-        if (!mounted) return;
-        Navigator.pop(context);
-        _showSnack('Selamat datang sebagai Artist! 🎨', isError: false);
-      } else {
-        _showSnack(data['message'] ?? 'Gagal upgrade role', isError: true);
-      }
-    } catch (_) {
-      _showSnack('Tidak dapat terhubung ke server', isError: true);
-    } finally {
-      if (mounted) setState(() => _loading = false);
-    }
+    // Buka form request ke admin via Formspree
+    await FormArtistRequestPage.push(context);
   }
 
   void _showSnack(String msg, {required bool isError}) {
@@ -107,6 +68,7 @@ class _ArtistRequestPageState extends State<ArtistRequestPage> {
             _buildHeroSection(),
 
             // ══ SECTION 2+ — Putih ══
+            _buildFeeDisclosure(),
             _buildMakeItEasyCommission(),
             _buildMakeItEasyManage(),
             _buildSupportProtection(),
@@ -306,7 +268,97 @@ class _ArtistRequestPageState extends State<ArtistRequestPage> {
     );
   }
 
-  // ── SECTION 2: Make it easy to commission ─────────────────
+  // ── SECTION 2: Fee Disclosure (bg putih, teks hitam) ────────
+  Widget _buildFeeDisclosure() {
+    return Container(
+      color: Colors.white,
+      padding: const EdgeInsets.fromLTRB(28, 44, 28, 44),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Headline
+          Text(
+            'FREE to get started.\n5% service fee',
+            style: GoogleFonts.poppins(
+              color: Colors.black,
+              fontSize: 32,
+              fontWeight: FontWeight.w800,
+              height: 1.2,
+            ),
+          ),
+          const SizedBox(height: 12),
+
+          // Subtitle bold + underline
+          RichText(
+            text: TextSpan(
+              style: GoogleFonts.poppins(
+                color: Colors.black,
+                fontSize: 15,
+                fontWeight: FontWeight.w700,
+                height: 1.5,
+              ),
+              children: const [
+                TextSpan(text: '+ '),
+                TextSpan(
+                  text: 'payment processing fee',
+                  style: TextStyle(decoration: TextDecoration.underline),
+                ),
+                TextSpan(text: ' when you\nmake a sale.'),
+              ],
+            ),
+          ),
+          const SizedBox(height: 20),
+
+          // Description abu-abu
+          Text(
+            'A 5% service fee is automatically deducted from each successful commission. This fee helps keep the servers running and our team building new features, so we never have to compromise on our values:',
+            style: GoogleFonts.poppins(
+              color: Colors.black54,
+              fontSize: 13.5,
+              height: 1.65,
+            ),
+          ),
+          const SizedBox(height: 24),
+
+          // NO list — merah bold
+          _noItem('NO UNETHICAL AI.'),
+          _noItem('NO SELLING USER DATA.'),
+          _noItem('NO DISPLAY ADS.'),
+        ],
+      ),
+    );
+  }
+
+  Widget _noItem(String text) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 5),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          const Text(
+            '✕',
+            style: TextStyle(
+              color: Colors.red,
+              fontSize: 20,
+              fontWeight: FontWeight.w900,
+            ),
+          ),
+          const SizedBox(width: 10),
+          Text(
+            text,
+            style: GoogleFonts.poppins(
+              color: Colors.black,
+              fontSize: 16,
+              fontWeight: FontWeight.w800,
+              letterSpacing: 0.3,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // ── SECTION 3: Make it easy to commission ─────────────────
   Widget _buildMakeItEasyCommission() {
     return _lightSection(
       imagePath: 'assets/images/containerArtistRequest.png',

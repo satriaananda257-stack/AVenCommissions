@@ -2,7 +2,7 @@ import { Response } from "express";
 import { AuthRequest } from "../../config/middleware/auth.middleware";
 import { updateProfileSchema, userParamSchema } from "../../validations/profile.validation";
 import { db } from "../../config/db";
-import { usersTable, artistProfilesTable, favoritesTable } from "../../config/schema";
+import { usersTable, artistProfilesTable, likedTable } from "../../config/schema";
 import { and, eq } from "drizzle-orm";
 import { uploadToCloudinary } from "../../services/cloudinary.services";
 
@@ -52,10 +52,11 @@ export class UsersController {
         }
     };
 
-    getMyFavorites = async (req: AuthRequest, res: Response) => {
+    // GET semua artist yang dilike user
+    getMyLiked = async (req: AuthRequest, res: Response) => {
         try {
             const userId = req.user!.id;
-            const favorites = await db
+            const liked = await db
                 .select({
                     artistId: usersTable.id,
                     username: usersTable.username,
@@ -64,75 +65,38 @@ export class UsersController {
                     portfolioUrl: artistProfilesTable.portfolioUrl,
                     isAvailable: artistProfilesTable.isAvailable,
                 })
-                .from(favoritesTable)
-                .innerJoin(usersTable, eq(favoritesTable.artistId, usersTable.id))
-                .leftJoin(artistProfilesTable, eq(favoritesTable.artistId, artistProfilesTable.userId))
-                .where(eq(favoritesTable.customerId, userId));
-            return res.json({ success: true, message: "Favorites retrieved", data: { favorites } });
+                .from(likedTable)
+                .innerJoin(usersTable, eq(likedTable.artistId, usersTable.id))
+                .leftJoin(artistProfilesTable, eq(likedTable.artistId, artistProfilesTable.userId))
+                .where(eq(likedTable.userId, userId));
+            return res.json({ success: true, message: "Liked retrieved", data: { liked } });
         } catch (error) {
             return res.status(500).json({ success: false, message: "Terjadi kesalahan pada server" });
         }
     };
 
-    addFavorite = async (req: AuthRequest, res: Response) => {
+    // Like artist
+    likeArtist = async (req: AuthRequest, res: Response) => {
         try {
             const { id: artistId } = userParamSchema.parse(req.params);
-            const customerId = req.user!.id;
-            if (customerId === artistId) return res.status(400).json({ success: false, message: "Tidak bisa favorite diri sendiri" });
-            const existing = await db.select().from(favoritesTable).where(and(eq(favoritesTable.customerId, customerId), eq(favoritesTable.artistId, artistId)));
-            if (existing.length > 0) return res.status(409).json({ success: false, message: "Artist sudah ada di favorites" });
-            await db.insert(favoritesTable).values({ customerId, artistId });
-            return res.status(201).json({ success: true, message: "Artist added to favorites" });
-        } catch (error) {
-            return res.status(500).json({ success: false, message: "Terjadi kesalahan pada server" });
-        }
-    };
-
-    removeFavorite = async (req: AuthRequest, res: Response) => {
-        try {
-            const { id: artistId } = userParamSchema.parse(req.params);
-            const customerId = req.user!.id;
-            await db.delete(favoritesTable).where(and(eq(favoritesTable.customerId, customerId), eq(favoritesTable.artistId, artistId)));
-            return res.json({ success: true, message: "Artist removed from favorites" });
-        } catch (error) {
-            return res.status(500).json({ success: false, message: "Terjadi kesalahan pada server" });
-        }
-    };
-
-    // UPGRADE ROLE customer → artist
-    upgradeToArtist = async (req: AuthRequest, res: Response) => {
-        try {
             const userId = req.user!.id;
+            if (userId === artistId) return res.status(400).json({ success: false, message: "Tidak bisa like diri sendiri" });
+            const existing = await db.select().from(likedTable).where(and(eq(likedTable.userId, userId), eq(likedTable.artistId, artistId)));
+            if (existing.length > 0) return res.status(409).json({ success: false, message: "Artist sudah di-like" });
+            await db.insert(likedTable).values({ userId, artistId });
+            return res.status(201).json({ success: true, message: "Artist liked" });
+        } catch (error) {
+            return res.status(500).json({ success: false, message: "Terjadi kesalahan pada server" });
+        }
+    };
 
-            const [user] = await db
-                .select({ id: usersTable.id, role: usersTable.role })
-                .from(usersTable)
-                .where(eq(usersTable.id, userId));
-
-            if (!user) return res.status(404).json({ success: false, message: "User tidak ditemukan" });
-            if (user.role === "artist") {
-                return res.status(409).json({ success: false, message: "Akun sudah berstatus artist" });
-            }
-
-            // Update role
-            await db.update(usersTable)
-                .set({ role: "artist" })
-                .where(eq(usersTable.id, userId));
-
-            // Buat artist profile jika belum ada
-            const existing = await db.query.artistProfilesTable.findFirst({
-                where: eq(artistProfilesTable.userId, userId),
-            });
-            if (!existing) {
-                await db.insert(artistProfilesTable).values({ userId, isAvailable: true });
-            }
-
-            const updatedUser = await this._buildProfile(userId);
-            return res.json({
-                success: true,
-                message: "Role berhasil diupgrade ke artist",
-                data: { user: updatedUser },
-            });
+    // Unlike artist
+    unlikeArtist = async (req: AuthRequest, res: Response) => {
+        try {
+            const { id: artistId } = userParamSchema.parse(req.params);
+            const userId = req.user!.id;
+            await db.delete(likedTable).where(and(eq(likedTable.userId, userId), eq(likedTable.artistId, artistId)));
+            return res.json({ success: true, message: "Artist unliked" });
         } catch (error) {
             return res.status(500).json({ success: false, message: "Terjadi kesalahan pada server" });
         }

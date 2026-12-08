@@ -1,8 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:google_fonts/google_fonts.dart';
-import 'package:http/http.dart' as http;
-import 'dart:convert';
 import '../services/auth_service.dart';
 import '../pages/artistHomePage.dart';
 import '../pages/artistRequestPage.dart';
@@ -56,7 +53,6 @@ class AppMenuSheet extends StatelessWidget {
           const SizedBox(height: 8),
 
           if (isArtist)
-            // User sudah artist — langsung ke dashboard
             _MenuTile(
               icon: Icons.palette_outlined,
               title: 'Artist Dashboard',
@@ -71,7 +67,6 @@ class AppMenuSheet extends StatelessWidget {
               },
             )
           else
-            // Belum artist — tampil pilihan upgrade atau login
             _ArtistAccessTile(user: user),
 
           const SizedBox(height: 8),
@@ -121,7 +116,7 @@ class AppMenuSheet extends StatelessWidget {
                 child: ElevatedButton.icon(
                   onPressed: () {
                     Navigator.pop(context);
-                    ArtistRequestPage.showAsPopup(context);
+                    ArtistRequestPage.push(context);
                   },
                   icon: const Icon(Icons.brush_outlined, size: 18),
                   label: Text(
@@ -148,99 +143,14 @@ class AppMenuSheet extends StatelessWidget {
   }
 }
 
-/// Tile khusus untuk non-artist — handle upgrade atau login
-class _ArtistAccessTile extends StatefulWidget {
+/// Tile khusus untuk non-artist — hanya navigasi, tidak bisa upgrade sendiri
+class _ArtistAccessTile extends StatelessWidget {
   final AuthUser? user;
   const _ArtistAccessTile({this.user});
 
   @override
-  State<_ArtistAccessTile> createState() => _ArtistAccessTileState();
-}
-
-class _ArtistAccessTileState extends State<_ArtistAccessTile> {
-  bool _loading = false;
-
-  String get _base =>
-      kIsWeb ? 'http://localhost:5000/api/v1' : 'http://10.0.2.2:5000/api/v1';
-
-  Future<void> _upgrade() async {
-    final token = widget.user?.token;
-    if (token == null) return;
-
-    setState(() => _loading = true);
-    try {
-      final res = await http.post(
-        Uri.parse('$_base/users/me/upgrade-to-artist'),
-        headers: {'Authorization': 'Bearer $token'},
-      ).timeout(const Duration(seconds: 10));
-
-      final data = jsonDecode(res.body) as Map<String, dynamic>;
-
-      if (res.statusCode == 200 && data['success'] == true) {
-        // Update role di AuthService.currentUser tanpa logout
-        final u = widget.user!;
-        AuthService.currentUser = AuthUser(
-          id: u.id,
-          username: u.username,
-          email: u.email,
-          role: 'artist',
-          profilePicture: u.profilePicture,
-          token: u.token,
-        );
-
-        if (mounted) {
-          Navigator.pop(context);
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text('Selamat! Akun kamu sekarang berstatus Artist.',
-                  style: GoogleFonts.poppins()),
-              backgroundColor: const Color(0xFF4CAF50),
-            ),
-          );
-          Navigator.push(
-            context,
-            MaterialPageRoute(builder: (_) => const artistHomePage()),
-          );
-        }
-      } else if (res.statusCode == 409) {
-        // Sudah artist
-        if (mounted) {
-          Navigator.pop(context);
-          Navigator.push(
-            context,
-            MaterialPageRoute(builder: (_) => const artistHomePage()),
-          );
-        }
-      } else {
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(
-                  data['message'] as String? ?? 'Gagal upgrade akun.',
-                  style: GoogleFonts.poppins()),
-              backgroundColor: Colors.red,
-            ),
-          );
-        }
-      }
-    } catch (_) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Tidak dapat terhubung ke server.',
-                style: GoogleFonts.poppins()),
-            backgroundColor: Colors.red,
-          ),
-        );
-      }
-    } finally {
-      if (mounted) setState(() => _loading = false);
-    }
-  }
-
-  @override
   Widget build(BuildContext context) {
-    if (widget.user == null) {
+    if (user == null) {
       // Belum login
       return _MenuTile(
         icon: Icons.palette_outlined,
@@ -254,59 +164,16 @@ class _ArtistAccessTileState extends State<_ArtistAccessTile> {
       );
     }
 
-    // Sudah login tapi bukan artist — tawari upgrade
-    return GestureDetector(
-      onTap: _loading ? null : _upgrade,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-        decoration: BoxDecoration(
-          color: const Color(0xFFB5FF3A).withValues(alpha: 0.08),
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(
-              color: const Color(0xFFB5FF3A).withValues(alpha: 0.3)),
-        ),
-        child: Row(
-          children: [
-            Container(
-              width: 40,
-              height: 40,
-              decoration: BoxDecoration(
-                color: const Color(0xFFB5FF3A).withValues(alpha: 0.15),
-                shape: BoxShape.circle,
-              ),
-              child: _loading
-                  ? const Center(
-                      child: SizedBox(
-                        width: 18,
-                        height: 18,
-                        child: CircularProgressIndicator(
-                            strokeWidth: 2, color: Color(0xFFB5FF3A)),
-                      ),
-                    )
-                  : const Icon(Icons.palette_outlined,
-                      color: Color(0xFFB5FF3A), size: 20),
-            ),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text('Daftar Jadi Artist',
-                      style: GoogleFonts.poppins(
-                          color: Colors.white,
-                          fontWeight: FontWeight.w600,
-                          fontSize: 14)),
-                  Text('Upgrade akun kamu sekarang, gratis',
-                      style: GoogleFonts.poppins(
-                          color: Colors.white54, fontSize: 11)),
-                ],
-              ),
-            ),
-            const Icon(Icons.chevron_right,
-                color: Color(0xFFB5FF3A), size: 20),
-          ],
-        ),
-      ),
+    // Sudah login tapi bukan artist — arahkan ke halaman info/form request
+    return _MenuTile(
+      icon: Icons.palette_outlined,
+      title: 'Daftar Jadi Artist',
+      subtitle: 'Lihat cara & syarat menjadi artist',
+      accent: const Color(0xFFB5FF3A),
+      onTap: () {
+        Navigator.pop(context);
+        ArtistRequestPage.push(context);
+      },
     );
   }
 }
