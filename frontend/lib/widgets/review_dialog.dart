@@ -43,7 +43,7 @@ class _ReviewDialogState extends State<ReviewDialog> {
   bool _submitted = false;
 
   String get _base =>
-      'https://xkfmgs8d-5000.asse.devtunnels.ms/api/v1';
+      kIsWeb ? 'http://localhost:5000/api/v1' : 'https://xkfmgs8d-5000.asse.devtunnels.ms/api/v1';
 
   @override
   void dispose() {
@@ -311,6 +311,7 @@ class _ReviewDialogState extends State<ReviewDialog> {
     );
   }
 }
+
 
 
 

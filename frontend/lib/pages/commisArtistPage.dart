@@ -23,7 +23,7 @@ class _CommisArtistPageState extends State<CommisArtistPage> {
   String? _error;
 
   String get _base =>
-      'https://xkfmgs8d-5000.asse.devtunnels.ms/api/v1';
+      kIsWeb ? 'http://localhost:5000/api/v1' : kIsWeb ? 'http://localhost:5000/api/v1' : 'https://xkfmgs8d-5000.asse.devtunnels.ms/api/v1';
 
   @override
   void initState() {
@@ -334,6 +334,7 @@ class _CommissionCard extends StatelessWidget {
     );
   }
 }
+
 
 
 

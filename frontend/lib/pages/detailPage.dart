@@ -25,3 +25,4 @@ class detailPage extends StatelessWidget {
 
 
 
+
