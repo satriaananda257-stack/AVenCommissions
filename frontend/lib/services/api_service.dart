@@ -3,8 +3,9 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:http/http.dart' as http;
 
 class ApiService {
-  // Backend via VS Code dev tunnel (works on web, Android, iOS)
+  // Web: localhost, Android emulator: 10.2.14.186, device fisik: IP laptop
   static String get baseUrl {
+    if (kIsWeb) return 'http://localhost:5000/api/v1';
     return 'https://xkfmgs8d-5000.asse.devtunnels.ms/api/v1';
   }
 
@@ -53,6 +54,8 @@ class ApiService {
     }
   }
 }
+
+
 
 
 
