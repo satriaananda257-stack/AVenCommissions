@@ -408,3 +408,5 @@ class _accountPageState extends State<accountPage> {
     return Text(text, style: GoogleFonts.poppins(color: Colors.white38, fontSize: 13));
   }
 }
+
+

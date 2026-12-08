@@ -21,3 +21,5 @@ class detailPage extends StatelessWidget {
   }
 }
 
+
+
