@@ -11,3 +11,4 @@ String formatIDR(dynamic price) {
   final num value = num.tryParse(price.toString()) ?? 0;
   return _idrFormat.format(value);
 }
+

@@ -26,3 +26,4 @@ class StorageService {
     await prefs.clear();
   }
 }
+

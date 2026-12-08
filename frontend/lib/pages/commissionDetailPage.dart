@@ -28,7 +28,7 @@ class CommissionDetailPage extends StatefulWidget {
 
 class _CommissionDetailPageState extends State<CommissionDetailPage> {
   static String get _base =>
-      kIsWeb ? 'http://localhost:5000/api/v1' : 'http://10.0.2.2:5000/api/v1';
+      kIsWeb ? 'http://localhost:5000/api/v1' : 'http://10.2.14.186:5000/api/v1';
 
   bool _loading = true;
   String? _error;
@@ -527,3 +527,4 @@ class _CommissionDetailPageState extends State<CommissionDetailPage> {
     }
   }
 }
+

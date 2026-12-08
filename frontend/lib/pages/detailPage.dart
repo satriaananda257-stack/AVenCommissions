@@ -20,3 +20,4 @@ class detailPage extends StatelessWidget {
     );
   }
 }
+

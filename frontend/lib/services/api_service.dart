@@ -3,10 +3,10 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:http/http.dart' as http;
 
 class ApiService {
-  // Web: localhost, Android emulator: 10.0.2.2, device fisik: IP laptop
+  // Web: localhost, Android emulator: 10.2.14.186, device fisik: IP laptop
   static String get baseUrl {
     if (kIsWeb) return 'http://localhost:5000/api/v1';
-    return 'http://10.0.2.2:5000/api/v1';
+    return 'http://10.2.14.186:5000/api/v1';
   }
 
   static Future<List<Map<String, dynamic>>> getCategories() async {
@@ -54,3 +54,4 @@ class ApiService {
     }
   }
 }
+
