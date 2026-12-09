@@ -31,6 +31,7 @@ export const artistProfilesTable = mysqlTable("artist_profiles", {
     id: int("id").autoincrement().primaryKey(),
     userId: int("user_id").notNull().unique().references(() => usersTable.id, { onDelete: "cascade" }),
     bio: text("bio"),
+    bannerImage: text("banner_image"),
     portfolioUrl: varchar("portfolio_url", { length: 255 }),
     isAvailable: boolean("is_available").notNull().default(true),
 });

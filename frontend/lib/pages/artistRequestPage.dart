@@ -22,7 +22,7 @@ class ArtistRequestPage extends StatefulWidget {
 }
 
 class _ArtistRequestPageState extends State<ArtistRequestPage> {
-  bool _loading = false;
+  final bool _loading = false;
 
   Future<void> _upgradeToArtist() async {
     final user = AuthService.currentUser;
@@ -124,7 +124,7 @@ class _ArtistRequestPageState extends State<ArtistRequestPage> {
                         children: [
                           Image.asset('assets/images/logo.png',
                               height: 36,
-                              errorBuilder: (_, __, ___) => const Icon(
+                              errorBuilder: (_, _, _) => const Icon(
                                   Icons.brush,
                                   color: Color(0xFFB5FF3A),
                                   size: 28)),

@@ -34,19 +34,58 @@ export class UsersController {
             const userId = req.user!.id;
             const validated = updateProfileSchema.parse(req.body);
 
+            // Handle profile picture upload
             let profilePicture: string | undefined;
-            if (req.file) {
-                const result = await uploadToCloudinary(req.file.buffer);
+            const files = req.files as { [fieldname: string]: Express.Multer.File[] } | undefined;
+            const singleFile = req.file;
+
+            const profileFile = files?.['profilePicture']?.[0] ?? (singleFile?.fieldname === 'profilePicture' ? singleFile : undefined);
+            const bannerFile = files?.['bannerImage']?.[0] ?? (singleFile?.fieldname === 'bannerImage' ? singleFile : undefined);
+
+            if (profileFile) {
+                const result = await uploadToCloudinary(profileFile.buffer);
+                profilePicture = result.secure_url;
+            } else if (singleFile && !bannerFile) {
+                // Legacy: single file upload treated as profile picture
+                const result = await uploadToCloudinary(singleFile.buffer);
                 profilePicture = result.secure_url;
             }
 
+            // Update users table
             await db.update(usersTable).set({
                 ...(validated.username && { username: validated.username }),
                 ...(profilePicture && { profilePicture }),
             }).where(eq(usersTable.id, userId));
 
-            const user = await this._buildProfile(userId);
-            return res.json({ success: true, message: "Profile updated", data: { user } });
+            // Update or insert artist profile if artist
+            const user = await db.query.usersTable.findFirst({ where: eq(usersTable.id, userId) });
+            if (user?.role === 'artist') {
+                let bannerImageUrl: string | undefined;
+                if (bannerFile) {
+                    const result = await uploadToCloudinary(bannerFile.buffer);
+                    bannerImageUrl = result.secure_url;
+                }
+
+                const existing = await db.query.artistProfilesTable.findFirst({ where: eq(artistProfilesTable.userId, userId) });
+                if (existing) {
+                    await db.update(artistProfilesTable).set({
+                        ...(validated.bio !== undefined && { bio: validated.bio }),
+                        ...(validated.portfolioUrl !== undefined && { portfolioUrl: validated.portfolioUrl }),
+                        ...(bannerImageUrl && { bannerImage: bannerImageUrl }),
+                    }).where(eq(artistProfilesTable.userId, userId));
+                } else {
+                    await db.insert(artistProfilesTable).values({
+                        userId,
+                        bio: validated.bio ?? null,
+                        portfolioUrl: validated.portfolioUrl ?? null,
+                        bannerImage: bannerImageUrl ?? null,
+                        isAvailable: true,
+                    });
+                }
+            }
+
+            const updatedUser = await this._buildProfile(userId);
+            return res.json({ success: true, message: "Profile updated", data: { user: updatedUser } });
         } catch (error) {
             return res.status(500).json({ success: false, message: "Terjadi kesalahan pada server" });
         }

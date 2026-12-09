@@ -34,7 +34,9 @@ class AuthService {
   static void addListener(VoidCallback cb) => _listeners.add(cb);
   static void removeListener(VoidCallback cb) => _listeners.remove(cb);
   static void _notify() {
-    for (final cb in _listeners) cb();
+    for (final cb in _listeners) {
+      cb();
+    }
   }
 
   static bool get isLoggedIn => currentUser != null;

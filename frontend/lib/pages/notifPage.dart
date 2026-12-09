@@ -193,7 +193,7 @@ class _NotifContentState extends State<_NotifContent> {
                           child: ListView.separated(
                             padding: const EdgeInsets.symmetric(vertical: 8),
                             itemCount: _notifications.length,
-                            separatorBuilder: (_, __) =>
+                            separatorBuilder: (_, _) =>
                                 const Divider(color: Colors.white10, height: 1),
                             itemBuilder: (_, i) =>
                                 _NotifItem(notif: _notifications[i]),

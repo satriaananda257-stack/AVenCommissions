@@ -358,7 +358,7 @@ class _CommissionProcessDialogState extends State<CommissionProcessDialog> {
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
               itemCount: _uploadedFiles.length,
-              separatorBuilder: (_, __) => const SizedBox(width: 8),
+              separatorBuilder: (_, _) => const SizedBox(width: 8),
               itemBuilder: (_, i) {
                 final url = _uploadedFiles[i]['fileUrl'] as String? ?? '';
                 return ClipRRect(

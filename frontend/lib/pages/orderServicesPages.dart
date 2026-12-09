@@ -370,7 +370,7 @@ class _OrderServicesPageState extends State<OrderServicesPage> {
                       child: Image.network(
                         thumbnail,
                         fit: BoxFit.contain,
-                        errorBuilder: (_, __, ___) => Container(
+                        errorBuilder: (_, _, _) => Container(
                             height: 260,
                             color: const Color(0xFF1A1A2E)),
                       ),

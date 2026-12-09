@@ -209,7 +209,7 @@ class _CommissionDetailPageState extends State<CommissionDetailPage> {
                       child: thumbnail != null
                           ? Image.network(thumbnail,
                               fit: BoxFit.cover,
-                              errorBuilder: (_, __, ___) => _imgPlaceholder())
+                              errorBuilder: (_, _, _) => _imgPlaceholder())
                           : _imgPlaceholder(),
                     ),
                   ),
@@ -344,7 +344,7 @@ class _CommissionDetailPageState extends State<CommissionDetailPage> {
               child: ListView.separated(
                 scrollDirection: Axis.horizontal,
                 itemCount: refFiles.length,
-                separatorBuilder: (_, __) => const SizedBox(width: 8),
+                separatorBuilder: (_, _) => const SizedBox(width: 8),
                 itemBuilder: (_, i) => ClipRRect(
                   borderRadius: BorderRadius.circular(8),
                   child: Image.network(
@@ -352,7 +352,7 @@ class _CommissionDetailPageState extends State<CommissionDetailPage> {
                     width: 90,
                     height: 90,
                     fit: BoxFit.cover,
-                    errorBuilder: (_, __, ___) => Container(
+                    errorBuilder: (_, _, _) => Container(
                       width: 90,
                       height: 90,
                       color: const Color(0xFF1E1F2E),
@@ -379,7 +379,7 @@ class _CommissionDetailPageState extends State<CommissionDetailPage> {
                   child: ListView.separated(
                     scrollDirection: Axis.horizontal,
                     itemCount: resultFiles.length,
-                    separatorBuilder: (_, __) => const SizedBox(width: 8),
+                    separatorBuilder: (_, _) => const SizedBox(width: 8),
                     itemBuilder: (_, i) => GestureDetector(
                       onTap: () => _openUrl(resultFiles[i]),
                       child: Stack(
@@ -391,7 +391,7 @@ class _CommissionDetailPageState extends State<CommissionDetailPage> {
                               width: 110,
                               height: 110,
                               fit: BoxFit.cover,
-                              errorBuilder: (_, __, ___) => Container(
+                              errorBuilder: (_, _, _) => Container(
                                 width: 110,
                                 height: 110,
                                 color: const Color(0xFF1E1F2E),

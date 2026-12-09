@@ -402,7 +402,7 @@ class _CommissionArtistDetailState extends State<CommissionArtistDetail> {
                         child: ListView.separated(
                           scrollDirection: Axis.horizontal,
                           itemCount: _referenceFiles.length,
-                          separatorBuilder: (_, __) => const SizedBox(width: 8),
+                          separatorBuilder: (_, _) => const SizedBox(width: 8),
                           itemBuilder: (_, i) => ClipRRect(
                             borderRadius: BorderRadius.circular(10),
                             child: Image.network(
@@ -410,7 +410,7 @@ class _CommissionArtistDetailState extends State<CommissionArtistDetail> {
                               width: 100,
                               height: 100,
                               fit: BoxFit.cover,
-                              errorBuilder: (_, __, ___) => Container(
+                              errorBuilder: (_, _, _) => Container(
                                 width: 100, height: 100,
                                 color: const Color(0xFFEEEEF5),
                                 child: const Icon(Icons.broken_image,

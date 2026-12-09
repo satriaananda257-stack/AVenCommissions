@@ -490,7 +490,7 @@ class _CommissionCardState extends State<_CommissionCard> {
               child: ListView.separated(
                 scrollDirection: Axis.horizontal,
                 itemCount: _resultUrls.length,
-                separatorBuilder: (_, __) => const SizedBox(width: 8),
+                separatorBuilder: (_, _) => const SizedBox(width: 8),
                 itemBuilder: (_, i) {
                   return GestureDetector(
                     onTap: () => _openUrl(_resultUrls[i]),

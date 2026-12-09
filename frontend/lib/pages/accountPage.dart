@@ -4,6 +4,7 @@ import '../services/auth_service.dart';
 import '../widgets/auth_dialog.dart';
 import 'commisRequestPage.dart';
 import 'artistRequestPage.dart';
+import 'editProfilePage.dart';
 
 class accountPage extends StatefulWidget {
   const accountPage({super.key});
@@ -119,34 +120,46 @@ class _accountPageState extends State<accountPage> {
       padding: const EdgeInsets.symmetric(horizontal: 20),
       children: [
         // Header Profil
-        Row(
-          children: [
-            CircleAvatar(
-              radius: 36,
-              backgroundColor: Colors.grey[300],
-              backgroundImage: user.profilePicture != null
-                  ? NetworkImage(user.profilePicture!)
-                  : null,
-              child: user.profilePicture == null
-                  ? Image.asset('assets/images/guestProfile.png', fit: BoxFit.cover,
-                      errorBuilder: (_, e, s) => const Icon(Icons.person, color: Colors.white54, size: 36))
-                  : null,
-            ),
-            const SizedBox(width: 16),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(user.username,
-                      style: GoogleFonts.poppins(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w700)),
-                  const SizedBox(height: 4),
-                  Text('@${user.username}',
-                      style: GoogleFonts.poppins(color: Colors.white54, fontSize: 14)),
-                ],
+        GestureDetector(
+          onTap: () async {
+            final updated = await EditProfilePage.push(context);
+            if (updated == true && mounted) setState(() {});
+          },
+          child: Row(
+            children: [
+              CircleAvatar(
+                radius: 36,
+                backgroundColor: Colors.grey[300],
+                backgroundImage: user.profilePicture != null
+                    ? NetworkImage(user.profilePicture!)
+                    : null,
+                child: user.profilePicture == null
+                    ? Image.asset('assets/images/guestProfile.png', fit: BoxFit.cover,
+                        errorBuilder: (_, e, s) => const Icon(Icons.person, color: Colors.white54, size: 36))
+                    : null,
               ),
-            ),
-            const Icon(Icons.chevron_right, color: Colors.white54, size: 24),
-          ],
+              const SizedBox(width: 16),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(user.username,
+                        style: GoogleFonts.poppins(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w700)),
+                    const SizedBox(height: 4),
+                    Text('@${user.username}',
+                        style: GoogleFonts.poppins(color: Colors.white54, fontSize: 14)),
+                    const SizedBox(height: 4),
+                    Text('Edit profile',
+                        style: GoogleFonts.poppins(
+                            color: const Color(0xFFB5FF3A),
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600)),
+                  ],
+                ),
+              ),
+              const Icon(Icons.chevron_right, color: Colors.white54, size: 24),
+            ],
+          ),
         ),
         const SizedBox(height: 24),
 

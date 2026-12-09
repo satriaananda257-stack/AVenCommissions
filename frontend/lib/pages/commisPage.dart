@@ -243,7 +243,7 @@ class _commisPageState extends State<commisPage> {
                         thumbnail,
                         width: double.infinity,
                         fit: BoxFit.cover,
-                        errorBuilder: (_, __, ___) => Container(
+                        errorBuilder: (_, _, _) => Container(
                           height: 160,
                           color: const Color(0xFF262736),
                           child: const Center(

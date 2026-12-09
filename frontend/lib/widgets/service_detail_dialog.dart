@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../utils/auth_guard.dart';
 import '../pages/orderServicesPages.dart';
+import '../pages/detailAccountPage.dart';
 
 class ServiceDetailDialog extends StatefulWidget {
   final Map<String, dynamic> service;
@@ -222,20 +223,30 @@ class _ServiceDetailDialogState extends State<ServiceDetailDialog> {
             ),
             const SizedBox(width: 12),
             Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Text(artist, style: GoogleFonts.poppins(color: Colors.white, fontWeight: FontWeight.w600, fontSize: 15)),
-                      const SizedBox(width: 6),
-                      const Icon(Icons.verified, color: Colors.blue, size: 14),
-                      const SizedBox(width: 4),
-                      const Icon(Icons.verified, color: Colors.purple, size: 14),
-                    ],
-                  ),
-                  Text('@$artist', style: GoogleFonts.poppins(color: Colors.white54, fontSize: 13)),
-                ],
+              child: GestureDetector(
+                onTap: () {
+                  final artistId = widget.service['artistId'] as int?;
+                  if (artistId != null) {
+                    Navigator.pop(context);
+                    DetailAccountPage.push(context,
+                        artistId: artistId, artistUsername: artist);
+                  }
+                },
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Text(artist, style: GoogleFonts.poppins(color: Colors.white, fontWeight: FontWeight.w600, fontSize: 15)),
+                        const SizedBox(width: 6),
+                        const Icon(Icons.verified, color: Colors.blue, size: 14),
+                        const SizedBox(width: 4),
+                        const Icon(Icons.verified, color: Colors.purple, size: 14),
+                      ],
+                    ),
+                    Text('@$artist', style: GoogleFonts.poppins(color: Colors.white54, fontSize: 13)),
+                  ],
+                ),
               ),
             ),
             // Follow Button

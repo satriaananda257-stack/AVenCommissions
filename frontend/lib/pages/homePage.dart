@@ -317,7 +317,7 @@ class _homePageState extends State<homePage> {
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         sliver: SliverGrid(
           delegate: SliverChildBuilderDelegate(
-            (_, __) => _shimmerCard(),
+            (_, _) => _shimmerCard(),
             childCount: 8,
           ),
           gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
@@ -520,7 +520,7 @@ class _MasonryServiceCard extends StatelessWidget {
     final isAvailable = service['isAvailable'] as bool? ?? true;
 
     // Badge label: OPEN / WAITLIST / nothing
-    final String? badgeLabel = isAvailable ? 'OPEN' : 'WAITLIST';
+    final String badgeLabel = isAvailable ? 'OPEN' : 'WAITLIST';
     final Color badgeColor =
         isAvailable ? const Color(0xFFB5FF3A) : const Color(0xFF20D1C8);
     final Color badgeText = Colors.black;
