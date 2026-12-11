@@ -3,16 +3,23 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:http/http.dart' as http;
 
 class ApiService {
-  // Web: localhost, Android emulator: 10.2.14.186, device fisik: IP laptop
   static String get baseUrl {
     if (kIsWeb) return 'http://localhost:5000/api/v1';
-    return kIsWeb ? 'http://localhost:5000/api/v1' : 'https://xkfmgs8d-5000.asse.devtunnels.ms/api/v1';
+    return 'https://xkfmgs8d-5000.asse.devtunnels.ms/api/v1';
   }
+
+  // Header wajib untuk VS Code dev tunnel agar tidak di-block interstitial page
+  static Map<String, String> get _tunnelHeaders => kIsWeb
+      ? {'Content-Type': 'application/json'}
+      : {
+          'Content-Type': 'application/json',
+          'X-Tunnel-Skip-Browser-Session': 'true',
+        };
 
   static Future<List<Map<String, dynamic>>> getCategories() async {
     try {
       final res = await http
-          .get(Uri.parse('$baseUrl/categories'))
+          .get(Uri.parse('$baseUrl/categories'), headers: _tunnelHeaders)
           .timeout(const Duration(seconds: 10));
       if (res.statusCode == 200) {
         final data = jsonDecode(res.body);
@@ -27,7 +34,7 @@ class ApiService {
   static Future<List<Map<String, dynamic>>> getServices() async {
     try {
       final res = await http
-          .get(Uri.parse('$baseUrl/services'))
+          .get(Uri.parse('$baseUrl/services'), headers: _tunnelHeaders)
           .timeout(const Duration(seconds: 10));
       if (res.statusCode == 200) {
         final data = jsonDecode(res.body);
@@ -42,7 +49,7 @@ class ApiService {
   static Future<List<Map<String, dynamic>>> getArtists() async {
     try {
       final res = await http
-          .get(Uri.parse('$baseUrl/artists'))
+          .get(Uri.parse('$baseUrl/artists'), headers: _tunnelHeaders)
           .timeout(const Duration(seconds: 10));
       if (res.statusCode == 200) {
         final data = jsonDecode(res.body);
@@ -54,9 +61,3 @@ class ApiService {
     }
   }
 }
-
-
-
-
-
-

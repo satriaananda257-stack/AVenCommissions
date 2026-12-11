@@ -24,8 +24,16 @@ class AuthUser {
 class AuthService {
   static String get _base {
     if (kIsWeb) return 'http://localhost:5000/api/v1';
-    return kIsWeb ? 'http://localhost:5000/api/v1' : 'https://xkfmgs8d-5000.asse.devtunnels.ms/api/v1';
+    return 'https://xkfmgs8d-5000.asse.devtunnels.ms/api/v1';
   }
+
+  static Map<String, String> get _baseHeaders => kIsWeb
+      ? {'Content-Type': 'application/json'}
+      : {'Content-Type': 'application/json', 'X-Tunnel-Skip-Browser-Session': 'true'};
+
+  static Map<String, String> _authHeaders(String token) => kIsWeb
+      ? {'Authorization': 'Bearer $token'}
+      : {'Authorization': 'Bearer $token', 'X-Tunnel-Skip-Browser-Session': 'true'};
 
   // Singleton user state
   static AuthUser? currentUser;
@@ -45,7 +53,7 @@ class AuthService {
     try {
       final res = await http.post(
         Uri.parse('$_base/auth/login'),
-        headers: {'Content-Type': 'application/json'},
+        headers: _baseHeaders,
         body: jsonEncode({'email': email, 'password': password}),
       ).timeout(const Duration(seconds: 10));
 
@@ -81,7 +89,7 @@ class AuthService {
     try {
       final res = await http.post(
         Uri.parse('$_base/auth/register'),
-        headers: {'Content-Type': 'application/json'},
+        headers: _baseHeaders,
         body: jsonEncode({'username': username, 'email': email, 'password': password}),
       ).timeout(const Duration(seconds: 10));
 
@@ -111,7 +119,7 @@ class AuthService {
     try {
       final res = await http.get(
         Uri.parse('$_base/users/me'),
-        headers: {'Authorization': 'Bearer $token'},
+        headers: _authHeaders(token),
       ).timeout(const Duration(seconds: 5));
 
       if (res.statusCode == 200) {

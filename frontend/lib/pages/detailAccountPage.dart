@@ -164,20 +164,7 @@ class _DetailAccountPageState extends State<DetailAccountPage> {
                         fit: BoxFit.cover,
                         errorBuilder: (_, __, ___) => _gradientBanner())
                     : _gradientBanner(),
-                // Dark overlay at bottom
-                Positioned(
-                  bottom: 0, left: 0, right: 0,
-                  child: Container(
-                    height: 80,
-                    decoration: const BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: [Colors.transparent, Color(0xFF12131A)],
-                      ),
-                    ),
-                  ),
-                ),
+                // Dark overlay at bottom — dihapus, tidak perlu gradient transparan
               ],
             ),
           ),
@@ -186,64 +173,71 @@ class _DetailAccountPageState extends State<DetailAccountPage> {
         // ── Profile info ──────────────────────────────────
         SliverToBoxAdapter(
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 0, 20, 0),
+            padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Avatar overlapping banner
-                Transform.translate(
-                  offset: const Offset(0, -40),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      CircleAvatar(
-                        radius: 44,
-                        backgroundColor: const Color(0xFF33354A),
-                        backgroundImage: profilePicture != null
-                            ? NetworkImage(profilePicture)
-                            : null,
-                        child: profilePicture == null
-                            ? Text(
-                                initial,
-                                style: GoogleFonts.poppins(
-                                    color: Colors.white,
-                                    fontSize: 32,
-                                    fontWeight: FontWeight.w700),
-                              )
-                            : null,
+                // Avatar + Follow row (tidak overlap banner)
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    // Avatar dengan border putih
+                    Container(
+                      width: 92,
+                      height: 92,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                            color: const Color(0xFF12131A), width: 3),
                       ),
-                      const Spacer(),
-                      // Follow button
-                      GestureDetector(
-                        onTap: () => setState(() => _followed = !_followed),
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 28, vertical: 12),
-                          decoration: BoxDecoration(
-                            color: _followed
-                                ? const Color(0xFF2C2D3E)
-                                : Colors.white,
-                            borderRadius: BorderRadius.circular(30),
-                          ),
-                          child: Text(
-                            _followed ? 'Following' : 'Follow',
-                            style: GoogleFonts.poppins(
-                              color: _followed ? Colors.white70 : Colors.black,
-                              fontWeight: FontWeight.w700,
-                              fontSize: 14,
-                            ),
+                      child: ClipOval(
+                        child: profilePicture != null
+                            ? Image.network(profilePicture,
+                                fit: BoxFit.cover,
+                                errorBuilder: (_, __, ___) => Image.asset(
+                                    'assets/images/guestProfile.png',
+                                    fit: BoxFit.cover))
+                            : Image.asset('assets/images/guestProfile.png',
+                                fit: BoxFit.cover,
+                                errorBuilder: (_, __, ___) => Container(
+                                      color: const Color(0xFF33354A),
+                                      child: Center(
+                                        child: Text(initial,
+                                            style: GoogleFonts.poppins(
+                                                color: Colors.white,
+                                                fontSize: 32,
+                                                fontWeight: FontWeight.w700)),
+                                      ),
+                                    )),
+                      ),
+                    ),
+                    const Spacer(),
+                    // Follow button
+                    GestureDetector(
+                      onTap: () => setState(() => _followed = !_followed),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 28, vertical: 12),
+                        decoration: BoxDecoration(
+                          color: _followed
+                              ? const Color(0xFF2C2D3E)
+                              : Colors.white,
+                          borderRadius: BorderRadius.circular(30),
+                        ),
+                        child: Text(
+                          _followed ? 'Following' : 'Follow',
+                          style: GoogleFonts.poppins(
+                            color:
+                                _followed ? Colors.white70 : Colors.black,
+                            fontWeight: FontWeight.w700,
+                            fontSize: 14,
                           ),
                         ),
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
-
-                Transform.translate(
-                  offset: const Offset(0, -28),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
+                const SizedBox(height: 14),
                       // Name + badges
                       Row(
                         children: [
@@ -315,9 +309,6 @@ class _DetailAccountPageState extends State<DetailAccountPage> {
                       ),
                       const SizedBox(height: 20),
                       const Divider(color: Colors.white10),
-                    ],
-                  ),
-                ),
               ],
             ),
           ),
@@ -369,7 +360,7 @@ class _DetailAccountPageState extends State<DetailAccountPage> {
                   gridDelegate:
                       const SliverGridDelegateWithFixedCrossAxisCount(
                     crossAxisCount: 2,
-                    childAspectRatio: 0.72,
+                    childAspectRatio: 0.65,
                     crossAxisSpacing: 10,
                     mainAxisSpacing: 10,
                   ),
@@ -379,12 +370,16 @@ class _DetailAccountPageState extends State<DetailAccountPage> {
     );
   }
 
-  Widget _gradientBanner() => Container(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [Color(0xFF2A1A4E), Color(0xFF1A2A4E), Color(0xFF12131A)],
+  Widget _gradientBanner() => Image.asset(
+        'assets/images/guestBanner.webp',
+        fit: BoxFit.cover,
+        errorBuilder: (_, __, ___) => Container(
+          decoration: const BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [Color(0xFF2A1A4E), Color(0xFF1A2A4E), Color(0xFF12131A)],
+            ),
           ),
         ),
       );
@@ -489,8 +484,10 @@ class _ServiceCard extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                   ),
                   const SizedBox(height: 6),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  Wrap(
+                    spacing: 4,
+                    runSpacing: 4,
+                    crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
                       Text(
                         'From ${formatIDR(price)}',

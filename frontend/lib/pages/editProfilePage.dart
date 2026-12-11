@@ -186,8 +186,11 @@ class _EditProfilePageState extends State<EditProfilePage> {
                                 : Image.file(File(_bannerImageFile!.path), fit: BoxFit.cover)
                             : currentBanner != null
                                 ? Image.network(currentBanner, fit: BoxFit.cover,
-                                    errorBuilder: (_, __, ___) => _bannerPlaceholder())
-                                : _bannerPlaceholder(),
+                                    errorBuilder: (_, __, ___) => Image.asset(
+                                        'assets/images/guestBanner.webp', fit: BoxFit.cover))
+                                : Image.asset('assets/images/guestBanner.webp',
+                                    fit: BoxFit.cover,
+                                    errorBuilder: (_, __, ___) => _bannerPlaceholder()),
                       ),
                       Positioned(
                         bottom: 10, right: 14,
@@ -237,13 +240,15 @@ class _EditProfilePageState extends State<EditProfilePage> {
                                     ? NetworkImage(currentAvatar)
                                     : null,
                             child: (_profileImageFile == null && currentAvatar == null)
-                                ? Text(
-                                    (AuthService.currentUser?.username ?? 'U')[0].toUpperCase(),
-                                    style: GoogleFonts.poppins(
-                                        color: Colors.white,
-                                        fontSize: 28,
-                                        fontWeight: FontWeight.w700),
-                                  )
+                                ? Image.asset('assets/images/guestProfile.png',
+                                    fit: BoxFit.cover,
+                                    errorBuilder: (_, __, ___) => Text(
+                                      (AuthService.currentUser?.username ?? 'U')[0].toUpperCase(),
+                                      style: GoogleFonts.poppins(
+                                          color: Colors.white,
+                                          fontSize: 28,
+                                          fontWeight: FontWeight.w700),
+                                    ))
                                 : null,
                           ),
                           Positioned(
