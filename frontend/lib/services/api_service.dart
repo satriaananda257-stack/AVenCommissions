@@ -40,8 +40,12 @@ class ApiService {
         final data = jsonDecode(res.body);
         return List<Map<String, dynamic>>.from(data['data']['services']);
       }
+      // ignore: avoid_print
+      print('[ApiService] getServices failed: ${res.statusCode} ${res.body.substring(0, 200)}');
       return [];
-    } catch (_) {
+    } catch (e) {
+      // ignore: avoid_print
+      print('[ApiService] getServices error: $e');
       return [];
     }
   }
